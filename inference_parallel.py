@@ -25,7 +25,7 @@ import torch.distributed as dist
 
 from inference import DEFAULTS, resolve_clip_config, save_clip_outputs
 from mose3.models.mose3 import MoSE3
-from mose3.parallel import SplitStream, init_distributed
+from mose3.parallel import SplitStream, init_distributed, use_fast_kernels
 from mose3.utils.video_io import load_image_dir_clip, load_video_clip
 
 
@@ -111,7 +111,7 @@ def main():
 
     if rank == 0:
         print(f"[load] ckpt={args.ckpt} on {dist.get_world_size()} GPUs")
-    model = MoSE3.from_pretrained(args.ckpt, strict=True).to(device).eval()
+    model = use_fast_kernels(MoSE3.from_pretrained(args.ckpt, strict=True).to(device).eval())
 
     fit = dict(num_reference_points=int(cfg["num_ref_pts"]), temperature=float(cfg["se3_temp"]))
     if args.stream:
