@@ -3,6 +3,7 @@
 from .attention import ring_attention
 from .distributed import init_distributed
 from .frames import FrameSplit, gather_on_first_gpu, run_split_clip, run_split_encoded
+from .stream import SplitStream
 
-__all__ = ["FrameSplit", "gather_on_first_gpu", "init_distributed", "ring_attention", "run_split_clip",
+__all__ = ["FrameSplit", "SplitStream", "gather_on_first_gpu", "init_distributed", "ring_attention", "run_split_clip",
            "run_split_encoded"]
