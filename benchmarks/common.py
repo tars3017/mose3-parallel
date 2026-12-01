@@ -1,16 +1,38 @@
-"""Shared pieces of the benchmark: the suite (clips.json).
+"""Shared pieces of the benchmark: the suite (clips.json), the network step and the evaluation grid.
 
 The scripts run from the repository root (`python benchmarks/<script>.py`, or under torchrun) with the package
 installed (`pip install -e .`). Video paths in clips.json are relative to the repository root.
+
+Outputs are tensors at full resolution, in the coordinates of the first frame's camera (as inference.py writes them):
+tracks [T, H, W, 3], visibility [T, H, W] logits, se3_quat [T, H, W, 4] (w x y z), se3_trans [T, H, W, 3] and se3_ok
+[T, H, W]. They are compared on the evaluation grid: every `eval_stride`-th pixel of every `eval_stride`-th row.
 """
 
 import argparse
+import hashlib
 import json
+import os
+import platform
+import subprocess
+from datetime import datetime, timezone
 from pathlib import Path
+
+import numpy as np
+import torch
+import torch.distributed as dist
+import torch.nn.functional as F
+
+from mose3.models.mose3 import MoSE3
+from mose3.utils.video_io import load_video_clip
 
 REPO = Path(__file__).resolve().parent.parent
 CONFIG_PATH = Path(__file__).with_name("clips.json")
 PROFILES = tuple(json.loads(CONFIG_PATH.read_text())["profiles"])
+OUTPUT_KEYS = ("tracks", "visibility", "se3_quat", "se3_trans", "se3_ok")
+REFERENCE_SEED = 0          # the released fit samples its reference pixels with this seed
+EMBEDDING_EPS = 1e-6        # the released fit normalizes the rigidity embeddings with this epsilon
+HASH_BLOCK = 1 << 24        # bytes read at a time when hashing a file
+NVIDIA_SMI_TIMEOUT_S = 30
 
 
 class HelpFormatter(argparse.ArgumentDefaultsHelpFormatter, argparse.RawDescriptionHelpFormatter):
@@ -22,3 +44,138 @@ def load_config(profile):
     config = json.loads(CONFIG_PATH.read_text())
     return {"version": config["version"], "profile": profile, "settings": config["settings"],
             **config["profiles"][profile]}
+
+
+def load_frames(video, settings, num_frames, start_frame=0, frame_interval=0):
+    """Loads frames of a video as uint8 [T, H, W, 3] on the CPU, sized by the suite's settings.
+
+    Args:
+        video: path relative to the repository root, or absolute.
+        frame_interval: stride between the frames; 0 spreads `num_frames` evenly from `start_frame` to the end.
+
+    Returns:
+        The frames and their indices in the video.
+    """
+    frames_u8, indices, _ = load_video_clip(REPO / video, num_frames=num_frames, start_frame=start_frame,
+                                            frame_interval=frame_interval, max_w=settings["max_w"],
+                                            max_h=settings["max_h"], central_crop=settings["central_crop"])
+    return torch.from_numpy(np.ascontiguousarray(frames_u8)), [int(i) for i in indices]
+
+
+def offline_frames(entry, settings):
+    """Loads the frames of an offline clip and their indices in the video."""
+    return load_frames(entry["video"], settings, entry["num_frames"], entry.get("start_frame", 0),
+                       entry["frame_interval"])
+
+
+def stream_frames(entry, settings):
+    """Loads the window + steps frames of a stream clip, `frame_interval` apart in the video (consecutive when it is
+    not set), and their indices in the video."""
+    return load_frames(entry["video"], settings, entry["window"] + entry["steps"], entry.get("start_frame", 0),
+                       entry.get("frame_interval", 1))
+
+
+def load_model(ckpt, device):
+    """Loads MoSE3 from a folder or a Hugging Face repo id, in evaluation mode on `device`."""
+    return MoSE3.from_pretrained(ckpt, strict=True).to(device).eval()
+
+
+def to_first_camera_frame(points_local, camera_poses):
+    """Re-expresses camera-to-world poses [T, 4, 4] in the first camera's frame and lifts per-frame camera points
+    [T, H, W, 3] into it, as inference.py does."""
+    camera_poses = torch.linalg.inv(camera_poses[0:1]) @ camera_poses
+    R, t = camera_poses[:, :3, :3], camera_poses[:, :3, 3]
+    points = torch.einsum("tij,thwj->thwi", R, points_local) + t[:, None, None, :]
+    return points, camera_poses
+
+
+def forward(model, frames_u8, query_idx, device, bf16=True):
+    """Runs inference.py's network step on uint8 frames [T, H, W, 3]: the model under bf16 autocast (all in float32
+    when `bf16` is False, for the reference answers), then the tracks in the first camera's coordinates.
+
+    Returns:
+        The model's outputs, the tracks [T, H, W, 3] and the camera poses [T, 4, 4].
+    """
+    images = (frames_u8.to(device).permute(0, 3, 1, 2).float() / 255.0).unsqueeze(0)
+    with torch.autocast(device_type="cuda", dtype=torch.bfloat16, enabled=bf16):
+        out = model(images, query_frame_idx=query_idx)
+    tracks, camera_poses = to_first_camera_frame(out["tracks_local"][0].float(), out["camera_poses"][0].float())
+    return out, tracks, camera_poses
+
+
+def reference_pixels(num_pixels, num_reference_points, device):
+    """Returns the query pixels the released fit pools over: the first `num_reference_points` of a seeded random
+    permutation."""
+    generator = torch.Generator(device=device)
+    generator.manual_seed(REFERENCE_SEED)
+    return torch.randperm(num_pixels, generator=generator, device=device)[:min(num_reference_points, num_pixels)]
+
+
+def query_embedding(rigidity_emb, query_idx):
+    """Returns the query frame's rigidity embeddings [pixels, D] as float32 unit vectors, as the released fit does."""
+    return F.normalize(rigidity_emb[query_idx].reshape(-1, rigidity_emb.shape[-1]).float(), dim=-1, eps=EMBEDDING_EPS)
+
+
+def grid(H, W, stride):
+    """Returns the rows and columns of the evaluation grid: every stride-th, starting half a stride in."""
+    return torch.arange(stride // 2, H, stride), torch.arange(stride // 2, W, stride)
+
+
+def sample(output, rows, cols):
+    """Picks full-resolution outputs [T, H, W, ...] on the evaluation grid, as numpy arrays [T, h, w, ...]."""
+    return {key: output[key][:, rows][:, :, cols].numpy() for key in OUTPUT_KEYS}
+
+
+def extent(points):
+    """Returns the scene size: the diagonal of the bounding box of the finite 3D points [..., 3] (the query frame's)."""
+    points = points.reshape(-1, 3)
+    points = points[torch.isfinite(points).all(-1)]
+    return (points.amax(0) - points.amin(0)).norm().item()
+
+
+def sha256(path):
+    digest = hashlib.sha256()
+    with open(path, "rb") as file:
+        for block in iter(lambda: file.read(HASH_BLOCK), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def world_size():
+    return dist.get_world_size() if dist.is_initialized() else 1
+
+
+def process_ids():
+    """Returns the process ids of every rank; a collective under torchrun, so every rank calls it."""
+    if not dist.is_initialized():
+        return [os.getpid()]
+    ids = [None] * dist.get_world_size()
+    dist.all_gather_object(ids, os.getpid())
+    return ids
+
+
+def _nvidia_smi(*arguments):
+    return subprocess.run(["nvidia-smi", *arguments, "--format=csv,noheader"], capture_output=True, text=True,
+                          timeout=NVIDIA_SMI_TIMEOUT_S).stdout.strip()
+
+
+def environment(own_process_ids=()):
+    """Records the GPU and the software of this machine, and the processes of other runs on its GPUs (timings taken
+    while another process uses a GPU are not valid). `own_process_ids` are this run's processes, left out."""
+    info = {"time_utc": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+    own = set(own_process_ids)
+    try:
+        info["nvidia_smi"] = _nvidia_smi("--query-gpu=driver_version,clocks.max.sm,power.limit,utilization.gpu,"
+                                         "memory.used")
+        processes = _nvidia_smi("--query-compute-apps=pid,used_memory").splitlines()
+        info["other_gpu_processes"] = [line for line in processes if int(line.split(",")[0]) not in own]
+    except (OSError, subprocess.TimeoutExpired, ValueError):
+        info["nvidia_smi"] = "unavailable"
+    info.update({"python": platform.python_version(), "torch": torch.__version__, "cuda": torch.version.cuda,
+                 "gpu": torch.cuda.get_device_name(), "gpus": world_size(), "cpus_visible": os.cpu_count()})
+    try:
+        with open("/proc/cpuinfo") as cpuinfo:
+            info["cpu"] = next(line.split(":", 1)[1].strip() for line in cpuinfo if line.startswith("model name"))
+    except (OSError, StopIteration):
+        pass
+    return info
