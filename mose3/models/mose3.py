@@ -66,15 +66,26 @@ class MoSE3(nn.Module, PyTorchModelHubMixin):
         B, N, C, H, W = imgs.shape
         if not 0 <= query_frame_idx < N:
             raise ValueError(f"query_frame_idx must be in [0, {N}), got {query_frame_idx}")
+        tokens = self.encode(imgs.reshape(B * N, C, H, W))
+        return self.forward_encoded(tokens, N, H, W, query_frame_idx)
 
-        imgs = imgs.reshape(B * N, C, H, W)
-        imgs = (imgs - self.base.image_mean) / self.base.image_std
-
-        hidden = self.base.encoder(imgs, is_training=True)
+    def encode(self, imgs):
+        """Runs the steps that look at one frame at a time on frames (B*N, 3, H, W) in [0, 1]: the image encoder
+        and pi3's first decoder layer, which attends within a frame. Returns tokens (B*N, registers + patches, D);
+        a frame's tokens depend on that frame only."""
+        B_N, _, H, W = imgs.shape
+        base = self.base
+        imgs = (imgs - base.image_mean) / base.image_std
+        hidden = base.encoder(imgs, is_training=True)
         if isinstance(hidden, dict):
             hidden = hidden["x_norm_patchtokens"]
+        register_token = base.register_token.repeat(1, B_N, 1, 1).reshape(B_N, *base.register_token.shape[-2:])
+        tokens = torch.cat([register_token, hidden], dim=1)
+        return base.decoder[0](tokens, xpos=self._positions(B_N, H, W, imgs.device))
 
-        geom_feat, track_feat, pos, condition_idx = self._decode(hidden, N, H, W, query_frame_idx)
+    def forward_encoded(self, tokens, N, H, W, query_frame_idx=0):
+        """Runs everything after `encode` on its tokens (B*N, registers + patches, D); returns as `forward`."""
+        geom_feat, track_feat, pos, condition_idx = self._decode(tokens, N, H, W, query_frame_idx)
 
         camera_poses, point_map, conf, ray_xy = self._geometry_heads(geom_feat, pos, N, H, W)
         tracks_local, visibility_logits, pix_norm, track_focal = self._tracking_head(
@@ -92,26 +103,28 @@ class MoSE3(nn.Module, PyTorchModelHubMixin):
             "query_frame_idx": int(query_frame_idx),
         }
 
-    def _decode(self, hidden, N, H, W, query_idx):
-        """Run pi3's decoder (geometry branch) with the tracking branch alongside it."""
-        B_N, _, D = hidden.shape
+    def _positions(self, frames, H, W, device):
+        """RoPE positions of each frame's tokens (frames, registers + patches, 2): registers sit at position 0,
+        patch positions are shifted by one."""
+        base = self.base
+        pos = base.position_getter(frames, H // base.patch_size, W // base.patch_size, device)
+        pos_special = torch.zeros(frames, base.patch_start_idx, 2, device=pos.device, dtype=pos.dtype)
+        return torch.cat([pos_special, pos + 1], dim=1)
+
+    def _decode(self, feat_geom, N, H, W, query_idx):
+        """Run pi3's decoder (geometry branch) from its second layer, with the tracking branch alongside it."""
+        B_N, _, D = feat_geom.shape
         B = B_N // N
         base = self.base
 
         # query-frame flag for the point-tracking head: 1 = query frame, 0 = any other frame
-        condition_idx = torch.zeros(B * N, dtype=torch.long, device=hidden.device)
-        condition_idx[torch.arange(B, device=hidden.device) * N + query_idx] = 1
+        condition_idx = torch.zeros(B * N, dtype=torch.long, device=feat_geom.device)
+        condition_idx[torch.arange(B, device=feat_geom.device) * N + query_idx] = 1
+        pos = self._positions(B_N, H, W, feat_geom.device)
 
-        register_token = base.register_token.repeat(B, N, 1, 1).reshape(B * N, *base.register_token.shape[-2:])
-        feat_geom = torch.cat([register_token, hidden], dim=1)
-
-        # register tokens sit at position 0; patch positions are shifted by one
-        pos = base.position_getter(B_N, H // base.patch_size, W // base.patch_size, hidden.device)
-        pos_special = torch.zeros(B * N, base.patch_start_idx, 2).to(pos.device).to(pos.dtype)
-        pos = torch.cat([pos_special, pos + 1], dim=1)
-
-        # even layers attend within a frame (B*N, seq, D), odd layers across frames (B, N*seq, D)
-        for i in range(self.track_start_layer):
+        # even layers attend within a frame (B*N, seq, D), odd layers across frames (B, N*seq, D); layer 0 ran in
+        # `encode`
+        for i in range(1, self.track_start_layer):
             is_local = (i % 2 == 0)
             p_cur = pos.reshape(B_N if is_local else B, -1, 2)
             f_in = feat_geom.reshape(B_N if is_local else B, -1, D)
