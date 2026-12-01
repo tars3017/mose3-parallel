@@ -87,18 +87,20 @@ class MoSE3(nn.Module, PyTorchModelHubMixin):
         tokens = torch.cat([register_token, hidden], dim=1)
         return base.decoder[0](tokens, xpos=self._positions(B_N, H, W, imgs.device))
 
-    def forward_encoded(self, tokens, N, H, W, query_frame_idx=0):
+    def forward_encoded(self, tokens, N, H, W, query_frame_idx=0, rigidity_frames=None):
         """Runs everything after `encode` on its tokens (B*N, registers + patches, D); returns as `forward`.
 
         query_frame_idx: as in `forward`, or None when the query frame is not among these frames (the frames of a
         video split across GPUs, see mose3.parallel).
+        rigidity_frames: frames whose rigidity embedding is computed (all when None), in that order. The per-pixel
+        SE(3) fit only needs the query frame's; with an empty list, "rigidity_emb" is None.
         """
         geom_feat, track_feat, pos, condition_idx = self._decode(tokens, N, H, W, query_frame_idx)
 
         camera_poses, point_map, conf, ray_xy = self._geometry_heads(geom_feat, pos, N, H, W)
         tracks_local, visibility_logits, pix_norm, track_focal = self._tracking_head(
             track_feat, pos, N, H, W, condition_idx, ray_xy, conf)
-        rigidity_emb = self._rigidity_head(track_feat, pos, N, H, W)
+        rigidity_emb = self._rigidity_head(track_feat, pos, N, H, W, rigidity_frames)
 
         return {
             "tracks_local": tracks_local,
@@ -220,8 +222,14 @@ class MoSE3(nn.Module, PyTorchModelHubMixin):
 
         return tracks_local, visibility_logits, pix_norm, focal
 
-    def _rigidity_head(self, feat_track, pos, N, H, W):
+    def _rigidity_head(self, feat_track, pos, N, H, W, frames=None):
         B = feat_track.shape[0] // N
+        if frames is not None:
+            if len(frames) == 0:
+                return None
+            feat_track = feat_track.reshape(B, N, *feat_track.shape[1:])[:, list(frames)].flatten(0, 1)
+            pos = pos.reshape(B, N, *pos.shape[1:])[:, list(frames)].flatten(0, 1)
+            N = len(frames)
 
         rigid_hidden = self.rigid_decoder(feat_track, xpos=pos)
 

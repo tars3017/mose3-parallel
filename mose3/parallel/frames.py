@@ -157,8 +157,13 @@ def run_split_encoded(model, tokens, image_size, query_idx, split, num_reference
         raise ValueError(f"tokens of {tokens.shape[0]} frames for a share of {split.frame_counts[split.rank]}")
     frames = split.frames
     local_query = query_idx - frames.start if query_idx in frames else None
+    # the SE(3) fit uses only the query frame's rigidity embedding
+    if rigidity_of_all_frames:
+        rigidity_frames = None
+    else:
+        rigidity_frames = [] if local_query is None else [local_query]
     with frames_split_across_gpus(model, split), torch.autocast("cuda", dtype=torch.bfloat16):
-        out = model.forward_encoded(tokens, len(frames), H, W, local_query)
+        out = model.forward_encoded(tokens, len(frames), H, W, local_query, rigidity_frames)
 
     # tracks in the first frame's camera coordinates, as inference.py writes them
     poses = out["camera_poses"][0].float()
@@ -169,7 +174,7 @@ def run_split_encoded(model, tokens, image_size, query_idx, split, num_reference
     tracks = tracks + poses[:, None, None, :3, 3]
 
     if local_query is not None:
-        query_embedding = out["rigidity_emb"][0, local_query].float().contiguous()
+        query_embedding = out["rigidity_emb"][0, local_query if rigidity_of_all_frames else 0].float().contiguous()
     else:
         embedding_dim = model.rigid_head.proj.out_features // model.rigid_head.patch_size ** 2
         query_embedding = torch.empty((H, W, embedding_dim), device=tracks.device)
