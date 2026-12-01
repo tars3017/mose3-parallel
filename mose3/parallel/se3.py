@@ -378,21 +378,31 @@ def share_reference_tracks(tracks, split, num_reference_points=12000):
     return reference_index, torch.cat(gathered)
 
 
-def fit_split_se3(reference_index, reference_tracks, query_embedding, query_idx, split, temperature=0.01):
+def chunk_rows(rows, chunks):
+    """Divides `rows` image rows into `chunks` runs of whole rows, as evenly as possible: [(first, count), ...]."""
+    bounds = [rows * index // chunks for index in range(chunks + 1)]
+    return [(bounds[index], bounds[index + 1] - bounds[index]) for index in range(chunks)
+            if bounds[index + 1] > bounds[index]]
+
+
+def fit_split_se3(reference_index, reference_tracks, query_embedding, query_idx, split, temperature=0.01, chunks=1):
     """Fits per-pixel SE(3) on every GPU of `split` for its share of the query pixels (`pixel_rows`).
 
     Args:
         reference_index, reference_tracks: from `share_reference_tracks`.
         query_embedding: [H, W, D] rigidity embeddings of the query frame, on every GPU.
         query_idx: index of the query frame in the clip.
+        chunks: the share is fitted in this many runs of whole image rows, yielded as each is done.
 
-    Returns:
-        The quaternions, translations and validity of this GPU's pixels for every frame (see `fit_pixel_rows`),
-        shaped [frames, rows of this GPU, W, ...].
+    Yields:
+        For each run: its first image row within this GPU's share, and the quaternions, translations and validity of
+        its pixels for every frame (see `fit_pixel_rows`), shaped [frames, rows of the run, W, ...].
     """
     H, W, _ = query_embedding.shape
     embedding = F.normalize(query_embedding.reshape(H * W, -1).float(), dim=-1, eps=1e-6)
     pool = ReferencePool(embedding, reference_index, reference_tracks, query_idx)
-    rows = row_counts(H, split)[split.rank]
-    quat, trans, ok = fit_pixel_rows(embedding, pool, pixel_rows(H, W, split), temperature)
-    return quat.view(-1, rows, W, 4), trans.view(-1, rows, W, 3), ok.view(-1, rows, W)
+    start = pixel_rows(H, W, split).start // W
+    for first, count in chunk_rows(row_counts(H, split)[split.rank], chunks):
+        quat, trans, ok = fit_pixel_rows(embedding, pool, slice((start + first) * W, (start + first + count) * W),
+                                         temperature)
+        yield first, quat.view(-1, count, W, 4), trans.view(-1, count, W, 3), ok.view(-1, count, W)

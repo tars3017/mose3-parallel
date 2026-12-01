@@ -143,12 +143,18 @@ def run_split_clip(model, images, query_idx, split, num_reference_points=12000, 
 
 @torch.inference_mode()
 def run_split_encoded(model, tokens, image_size, query_idx, split, num_reference_points=12000, temperature=0.01,
-                      rigidity_of_all_frames=False):
+                      before_fit=None, fit_chunks=1, after_chunk=None, rigidity_of_all_frames=False):
     """Same as `run_split_clip`, starting from the tokens of this GPU's frames.
 
     Args:
         tokens: [frames held by this GPU, tokens, channels] from `model.encode`.
         image_size: (H, W) of the frames.
+        before_fit: optional function called with the outputs known before the SE(3) fit starts (the dict this
+            function returns, without the SE(3) outputs), for example to start copying them elsewhere while the
+            fit runs; every exchange between the GPUs that the fit needs is queued before it.
+        fit_chunks, after_chunk: with `after_chunk`, the SE(3) fit runs in `fit_chunks` runs of image rows, each
+            handed to after_chunk(first row within this GPU's rows, quat, trans, ok) as soon as it is done, and the
+            SE(3) outputs are not returned.
     """
     H, W = image_size
     if not 0 <= query_idx < sum(split.frame_counts):
@@ -185,7 +191,15 @@ def run_split_encoded(model, tokens, image_size, query_idx, split, num_reference
                "track_focal": out["track_focal"][0].float()}
     if rigidity_of_all_frames:
         outputs["rigidity_emb"] = out["rigidity_emb"][0].float()
-    quat, trans, ok = fit_split_se3(reference_index, reference_tracks, query_embedding, query_idx, split, temperature)
+    if before_fit is not None:
+        before_fit(outputs)
+    parts = fit_split_se3(reference_index, reference_tracks, query_embedding, query_idx, split, temperature,
+                          fit_chunks if after_chunk is not None else 1)
+    if after_chunk is not None:
+        for part in parts:
+            after_chunk(*part)
+        return outputs
+    _, quat, trans, ok = next(parts)                                  # every frame, this GPU's image rows
     return {**outputs, "se3_quat": quat, "se3_trans": trans, "se3_ok": ok}
 
 
