@@ -21,3 +21,7 @@
 
 # development-only checks (need the research repo)
 /dev_tests
+
+# benchmark videos and results (benchmarks/)
+/benchmarks/videos/
+/results/
