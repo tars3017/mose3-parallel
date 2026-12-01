@@ -1,0 +1,19 @@
+{
+ "method": "released",
+ "gpus": 1,
+ "video": "benchmarks/videos/droid_rad_2023-11-18.mp4",
+ "start_frame": 0,
+ "frames": 256,
+ "size": [
+  294,
+  518
+ ],
+ "warmup": 1,
+ "seconds": [
+  88.70701024495065,
+  89.40161047596484
+ ],
+ "median_s": 89.05431036045775,
+ "frames_per_s": 2.874650300067566,
+ "peak_gpu_memory_gb": 23.601598464
+}

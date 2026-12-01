@@ -1,0 +1,263 @@
+{
+ "profile": "full",
+ "clip": "spin",
+ "window": 32,
+ "size": [
+  476,
+  364
+ ],
+ "tokens_per_frame": 889,
+ "peak_tflops": 181.05,
+ "operations": {
+  "attention_across_frames": 162427480047616.0,
+  "attention_within_frames": 9633772732416.0,
+  "matrix": 87375330279424.0
+ },
+ "methods": {
+  "released": {
+   "wall_ms": 2820.56596968323,
+   "kernel_ms": 2810.7807740000003,
+   "class_ms": {
+    "attention": 1246.9189899999997,
+    "elementwise": 734.2896390000016,
+    "matrix": 634.207598999996,
+    "norm": 193.57540400000266,
+    "convolution": 1.660147,
+    "other": 0.12899500000020908
+   },
+   "achieved": {
+    "attention": {
+     "kernel_ms": 1246.9189899999997,
+     "tflops": 137.9891189082236,
+     "peak_pct": 76.21602811832288
+    },
+    "matrix": {
+     "kernel_ms": 634.207598999996,
+     "tflops": 137.77086622297716,
+     "peak_pct": 76.09547982489764
+    }
+   },
+   "top_kernels": [
+    {
+     "name": "void pytorch_flash::flash_fwd_kernel<pytorch_flash::Flash_fwd_kernel_traits<64, 128, 128, 4, false, false, cutlass::bfloat16_t, pytorch_flash::Flash_kernel_traits<64, 128, 128, 4, cutlass::bfloat16_t> >, false, false, false, false, false, true, false>(pytorch_flash::Flash_fwd_params)",
+     "class": "attention",
+     "ms": 1246.9189899999997,
+     "calls": 116
+    },
+    {
+     "name": "ampere_bf16_s16816gemm_bf16_128x64_ldg8_relu_f2f_tn",
+     "class": "matrix",
+     "ms": 312.01768599999934,
+     "calls": 206
+    },
+    {
+     "name": "ampere_bf16_s1688gemm_bf16_128x128_ldg8_relu_f2f_stages_32x1_tn",
+     "class": "matrix",
+     "ms": 310.0195969999955,
+     "calls": 371
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::vectorized_layer_norm_kernel<float, float>(int, float, float const*, float const*, float const*, float*, float*, float*)",
+     "class": "norm",
+     "ms": 193.57540400000266,
+     "calls": 409
+    },
+    {
+     "name": "void at::native::vectorized_elementwise_kernel<4, at::native::bfloat16_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda(float)#1}, std::array<char*, 2ul> >(int, at::native::bfloat16_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda(float)#1}, std::array<char*, 2ul>)",
+     "class": "elementwise",
+     "ms": 143.69692899999194,
+     "calls": 1651
+    },
+    {
+     "name": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<float>, std::array<char*, 3ul>)",
+     "class": "elementwise",
+     "ms": 102.45492999999841,
+     "calls": 192
+    },
+    {
+     "name": "void at::native::vectorized_elementwise_kernel<4, at::native::GeluCUDAKernelImpl(at::TensorIteratorBase&, at::native::GeluType)::{lambda()#2}::operator()() const::{lambda()#4}::operator()() const::{lambda(c10::BFloat16)#1}, std::array<char*, 2ul> >(int, at::native::GeluCUDAKernelImpl(at::TensorIteratorBase&, at::native::GeluType)::{lambda()#2}::operator()() const::{lambda()#4}::operator()() const::{lambda(c10::BFloat16)#1}, std::array<char*, 2ul>)",
+     "class": "elementwise",
+     "ms": 78.21966900000103,
+     "calls": 116
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::CatArrayBatchedCopy<at::native::(anonymous namespace)::OpaqueType<2u>, unsigned int, 4, 64, 64>(at::native::(anonymous namespace)::OpaqueType<2u>*, at::native::(anonymous namespace)::CatArrInputTensorMetadata<at::native::(anonymous namespace)::OpaqueType<2u>, unsigned int, 64, 64>, at::native::(anonymous namespace)::TensorSizeStride<unsigned int, 4u>, int, unsigned int)",
+     "class": "elementwise",
+     "ms": 62.59299200000392,
+     "calls": 506
+    },
+    {
+     "name": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1})",
+     "class": "elementwise",
+     "ms": 54.57703500000213,
+     "calls": 169
+    },
+    {
+     "name": "void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c10::BFloat16, c10::BFloat16, c10::BFloat16, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<c10::BFloat16, c10::BFloat16, c10::BFloat16, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c10::BFloat16, c10::BFloat16, c10::BFloat16, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<c10::BFloat16, c10::BFloat16, c10::BFloat16, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1})",
+     "class": "elementwise",
+     "ms": 53.058497000000884,
+     "calls": 840
+    },
+    {
+     "name": "void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl<at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl<at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1})",
+     "class": "elementwise",
+     "ms": 45.84977999999992,
+     "calls": 192
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::CatArrayBatchedCopy_contig<at::native::(anonymous namespace)::OpaqueType<2u>, unsigned int, 4, 128, 1>(at::native::(anonymous namespace)::OpaqueType<2u>*, at::native::(anonymous namespace)::CatArrInputTensorMetadata<at::native::(anonymous namespace)::OpaqueType<2u>, unsigned int, 128, 1>, at::native::(anonymous namespace)::TensorSizeStride<unsigned int, 4u>, int, unsigned int)",
+     "class": "elementwise",
+     "ms": 38.681909000000346,
+     "calls": 176
+    },
+    {
+     "name": "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul>, 4, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithCast<1>, at::native::memory::StoreWithCast<1> >(int, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul>, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithCast<1>, at::native::memory::StoreWithCast<1>)",
+     "class": "elementwise",
+     "ms": 30.109843000000055,
+     "calls": 126
+    },
+    {
+     "name": "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<c10::BFloat16>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<c10::BFloat16>, std::array<char*, 3ul>)",
+     "class": "elementwise",
+     "ms": 26.79591299999983,
+     "calls": 340
+    },
+    {
+     "name": "void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::neg_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#9}::operator()() const::{lambda(c10::BFloat16)#1}>(at::TensorIteratorBase&, at::native::neg_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#9}::operator()() const::{lambda(c10::BFloat16)#1} const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::neg_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#9}::operator()() const::{lambda(c10::BFloat16)#1}>(at::TensorIteratorBase&, at::native::neg_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#9}::operator()() const::{lambda(c10::BFloat16)#1} const&)::{lambda(int)#1})",
+     "class": "elementwise",
+     "ms": 20.164658000003378,
+     "calls": 420
+    }
+   ]
+  },
+  "compiled": {
+   "wall_ms": 2314.981454052031,
+   "kernel_ms": 2325.7989229999894,
+   "class_ms": {
+    "attention": 1248.294233999999,
+    "matrix": 647.3280469999968,
+    "generated": 227.91178899999767,
+    "elementwise": 179.05973299999718,
+    "norm": 21.367339999999473,
+    "convolution": 1.7000189999999997,
+    "other": 0.13776099999945016
+   },
+   "achieved": {
+    "attention": {
+     "kernel_ms": 1248.294233999999,
+     "tflops": 137.83709649021108,
+     "peak_pct": 76.13206102745711
+    },
+    "matrix": {
+     "kernel_ms": 647.3280469999968,
+     "tflops": 134.97844050533536,
+     "peak_pct": 74.55312924901152
+    }
+   },
+   "top_kernels": [
+    {
+     "name": "void pytorch_flash::flash_fwd_kernel<pytorch_flash::Flash_fwd_kernel_traits<64, 128, 128, 4, false, false, cutlass::bfloat16_t, pytorch_flash::Flash_kernel_traits<64, 128, 128, 4, cutlass::bfloat16_t> >, false, false, false, false, false, true, false>(pytorch_flash::Flash_fwd_params)",
+     "class": "attention",
+     "ms": 1248.294233999999,
+     "calls": 116
+    },
+    {
+     "name": "triton_tem_fused_addmm_12",
+     "class": "matrix",
+     "ms": 104.89739200000025,
+     "calls": 62
+    },
+    {
+     "name": "triton_tem_fused_addmm_14",
+     "class": "matrix",
+     "ms": 101.78033599999952,
+     "calls": 62
+    },
+    {
+     "name": "ampere_bf16_s16816gemm_bf16_128x64_ldg8_relu_f2f_tn",
+     "class": "matrix",
+     "ms": 93.65954599999915,
+     "calls": 60
+    },
+    {
+     "name": "triton_tem_fused__to_copy_addmm_3",
+     "class": "matrix",
+     "ms": 81.1885919999999,
+     "calls": 60
+    },
+    {
+     "name": "ampere_bf16_s1688gemm_bf16_128x128_ldg8_relu_f2f_stages_32x1_tn",
+     "class": "matrix",
+     "ms": 74.81891899999907,
+     "calls": 69
+    },
+    {
+     "name": "triton_tem_fused_addmm_8",
+     "class": "matrix",
+     "ms": 44.67600199999997,
+     "calls": 24
+    },
+    {
+     "name": "triton_tem_fused_addmm_10",
+     "class": "matrix",
+     "ms": 43.520729,
+     "calls": 24
+    },
+    {
+     "name": "triton_tem_fused_addmm_3",
+     "class": "matrix",
+     "ms": 42.859060999999116,
+     "calls": 104
+    },
+    {
+     "name": "triton_poi_fused_gelu_13",
+     "class": "generated",
+     "ms": 40.80460299999963,
+     "calls": 62
+    },
+    {
+     "name": "triton_poi_fused_add_mul_15",
+     "class": "generated",
+     "ms": 28.118611999999843,
+     "calls": 62
+    },
+    {
+     "name": "triton_per_fused__to_copy_native_layer_norm_0",
+     "class": "generated",
+     "ms": 26.55033699999956,
+     "calls": 86
+    },
+    {
+     "name": "void at::native::(anonymous namespace)::CatArrayBatchedCopy<at::native::(anonymous namespace)::OpaqueType<2u>, unsigned int, 4, 64, 64>(at::native::(anonymous namespace)::OpaqueType<2u>*, at::native::(anonymous namespace)::CatArrInputTensorMetadata<at::native::(anonymous namespace)::OpaqueType<2u>, unsigned int, 64, 64>, at::native::(anonymous namespace)::TensorSizeStride<unsigned int, 4u>, int, unsigned int)",
+     "class": "elementwise",
+     "ms": 25.967704999997515,
+     "calls": 180
+    },
+    {
+     "name": "void at::native::vectorized_elementwise_kernel<4, at::native::bfloat16_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda(float)#1}, std::array<char*, 2ul> >(int, at::native::bfloat16_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda(float)#1}, std::array<char*, 2ul>)",
+     "class": "elementwise",
+     "ms": 22.57413100000294,
+     "calls": 329
+    },
+    {
+     "name": "triton_tem_fused__to_copy_addmm_7",
+     "class": "matrix",
+     "ms": 21.541451999999403,
+     "calls": 52
+    }
+   ]
+  }
+ },
+ "environment": {
+  "time_utc": "2026-11-30T18:21:53+00:00",
+  "nvidia_smi": "580.105.08, 2490 MHz, 300.00 W, 0 %, 454 MiB\n580.105.08, 2490 MHz, 300.00 W, 0 %, 7 MiB",
+  "other_gpu_processes": [],
+  "python": "3.11.18",
+  "torch": "2.6.0+cu126",
+  "cuda": "12.6",
+  "gpu": "NVIDIA L40",
+  "gpus": 1,
+  "cpus_visible": 128,
+  "cpu": "Intel(R) Xeon(R) Platinum 8362 CPU @ 2.80GHz"
+ }
+}

@@ -1,0 +1,11 @@
+\begin{tabular}{lrrrr}
+\toprule
+method & offline (s) & speedup & stream (frames/s) & speedup \\
+\midrule
+released & 38.4 & 1.00$\times$ & 0.20 & 1.00$\times$ \\
++ compiled network & 34.5 & 1.12$\times$ & 0.22 & 1.12$\times$ \\
++ fit as attention & 18.9 & 2.05$\times$ & 0.43 & 2.17$\times$ \\
++ kernels, stream state & 16.4 & 2.38$\times$ & 0.56 & 2.86$\times$ \\
++ second GPU & 8.2 & 4.73$\times$ & 1.13 & 5.75$\times$ \\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,1337 @@
+{
+ "profile": "full",
+ "clip": "spin",
+ "window": 32,
+ "size": [
+  476,
+  364
+ ],
+ "tokens_per_frame": 889,
+ "tile": 128,
+ "deltas": [
+  12.0,
+  17.0,
+  28.0
+ ],
+ "frame_stride": 4,
+ "kinds": {
+  "across": {
+   "calls": 36,
+   "calls_with_skippable_tiles": 11,
+   "skippable_work_pct": {
+    "12": 1.9501558052532826,
+    "17": 1.5028550766710262,
+    "28": 1.1999265899644314
+   },
+   "skipped_weight_bound": {
+    "12": 0.34958110605496184,
+    "17": 0.0023554589644800084,
+    "28": 3.934017084844698e-08
+   }
+  },
+  "within": {
+   "calls": 56,
+   "calls_with_skippable_tiles": 16,
+   "skippable_work_pct": {
+    "12": 2.460902839396628,
+    "17": 2.2189718278615795,
+    "28": 2.055142709257616
+   },
+   "skipped_weight_bound": {
+    "12": 0.010924409564217558,
+    "17": 7.360809264000026e-05,
+    "28": 1.229380339013968e-09
+   }
+  }
+ },
+ "calls": [
+  {
+   "module": "base.decoder.0.attn",
+   "kind": "within",
+   "sequences": 32,
+   "scored_sequences": 8,
+   "heads": 16,
+   "queries": 889,
+   "keys": 889,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "base.decoder.1.attn",
+   "kind": "across",
+   "sequences": 1,
+   "scored_sequences": 1,
+   "heads": 16,
+   "queries": 28448,
+   "keys": 28448,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "base.decoder.2.attn",
+   "kind": "within",
+   "sequences": 32,
+   "scored_sequences": 8,
+   "heads": 16,
+   "queries": 889,
+   "keys": 889,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "base.decoder.3.attn",
+   "kind": "across",
+   "sequences": 1,
+   "scored_sequences": 1,
+   "heads": 16,
+   "queries": 28448,
+   "keys": 28448,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "base.decoder.4.attn",
+   "kind": "within",
+   "sequences": 32,
+   "scored_sequences": 8,
+   "heads": 16,
+   "queries": 889,
+   "keys": 889,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "base.decoder.5.attn",
+   "kind": "across",
+   "sequences": 1,
+   "scored_sequences": 1,
+   "heads": 16,
+   "queries": 28448,
+   "keys": 28448,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "base.decoder.6.attn",
+   "kind": "within",
+   "sequences": 32,
+   "scored_sequences": 8,
+   "heads": 16,
+   "queries": 889,
+   "keys": 889,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "base.decoder.7.attn",
+   "kind": "across",
+   "sequences": 1,
+   "scored_sequences": 1,
+   "heads": 16,
+   "queries": 28448,
+   "keys": 28448,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "base.decoder.8.attn",
+   "kind": "within",
+   "sequences": 32,
+   "scored_sequences": 8,
+   "heads": 16,
+   "queries": 889,
+   "keys": 889,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "base.decoder.9.attn",
+   "kind": "across",
+   "sequences": 1,
+   "scored_sequences": 1,
+   "heads": 16,
+   "queries": 28448,
+   "keys": 28448,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "base.decoder.10.attn",
+   "kind": "within",
+   "sequences": 32,
+   "scored_sequences": 8,
+   "heads": 16,
+   "queries": 889,
+   "keys": 889,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "tracking_blocks.0.attn",
+   "kind": "within",
+   "sequences": 32,
+   "scored_sequences": 8,
+   "heads": 16,
+   "queries": 889,
+   "keys": 1778,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "base.decoder.11.attn",
+   "kind": "across",
+   "sequences": 1,
+   "scored_sequences": 1,
+   "heads": 16,
+   "queries": 28448,
+   "keys": 28448,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "tracking_blocks.1.attn",
+   "kind": "across",
+   "sequences": 1,
+   "scored_sequences": 1,
+   "heads": 16,
+   "queries": 28448,
+   "keys": 56896,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "base.decoder.12.attn",
+   "kind": "within",
+   "sequences": 32,
+   "scored_sequences": 8,
+   "heads": 16,
+   "queries": 889,
+   "keys": 889,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "tracking_blocks.2.attn",
+   "kind": "within",
+   "sequences": 32,
+   "scored_sequences": 8,
+   "heads": 16,
+   "queries": 889,
+   "keys": 1778,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "base.decoder.13.attn",
+   "kind": "across",
+   "sequences": 1,
+   "scored_sequences": 1,
+   "heads": 16,
+   "queries": 28448,
+   "keys": 28448,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "tracking_blocks.3.attn",
+   "kind": "across",
+   "sequences": 1,
+   "scored_sequences": 1,
+   "heads": 16,
+   "queries": 28448,
+   "keys": 56896,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "base.decoder.14.attn",
+   "kind": "within",
+   "sequences": 32,
+   "scored_sequences": 8,
+   "heads": 16,
+   "queries": 889,
+   "keys": 889,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "tracking_blocks.4.attn",
+   "kind": "within",
+   "sequences": 32,
+   "scored_sequences": 8,
+   "heads": 16,
+   "queries": 889,
+   "keys": 1778,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "base.decoder.15.attn",
+   "kind": "across",
+   "sequences": 1,
+   "scored_sequences": 1,
+   "heads": 16,
+   "queries": 28448,
+   "keys": 28448,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "tracking_blocks.5.attn",
+   "kind": "across",
+   "sequences": 1,
+   "scored_sequences": 1,
+   "heads": 16,
+   "queries": 28448,
+   "keys": 56896,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "base.decoder.16.attn",
+   "kind": "within",
+   "sequences": 32,
+   "scored_sequences": 8,
+   "heads": 16,
+   "queries": 889,
+   "keys": 889,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "tracking_blocks.6.attn",
+   "kind": "within",
+   "sequences": 32,
+   "scored_sequences": 8,
+   "heads": 16,
+   "queries": 889,
+   "keys": 1778,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "base.decoder.17.attn",
+   "kind": "across",
+   "sequences": 1,
+   "scored_sequences": 1,
+   "heads": 16,
+   "queries": 28448,
+   "keys": 28448,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "tracking_blocks.7.attn",
+   "kind": "across",
+   "sequences": 1,
+   "scored_sequences": 1,
+   "heads": 16,
+   "queries": 28448,
+   "keys": 56896,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "base.decoder.18.attn",
+   "kind": "within",
+   "sequences": 32,
+   "scored_sequences": 8,
+   "heads": 16,
+   "queries": 889,
+   "keys": 889,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "tracking_blocks.8.attn",
+   "kind": "within",
+   "sequences": 32,
+   "scored_sequences": 8,
+   "heads": 16,
+   "queries": 889,
+   "keys": 1778,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "base.decoder.19.attn",
+   "kind": "across",
+   "sequences": 1,
+   "scored_sequences": 1,
+   "heads": 16,
+   "queries": 28448,
+   "keys": 28448,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "tracking_blocks.9.attn",
+   "kind": "across",
+   "sequences": 1,
+   "scored_sequences": 1,
+   "heads": 16,
+   "queries": 28448,
+   "keys": 56896,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "base.decoder.20.attn",
+   "kind": "within",
+   "sequences": 32,
+   "scored_sequences": 8,
+   "heads": 16,
+   "queries": 889,
+   "keys": 889,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "tracking_blocks.10.attn",
+   "kind": "within",
+   "sequences": 32,
+   "scored_sequences": 8,
+   "heads": 16,
+   "queries": 889,
+   "keys": 1778,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "base.decoder.21.attn",
+   "kind": "across",
+   "sequences": 1,
+   "scored_sequences": 1,
+   "heads": 16,
+   "queries": 28448,
+   "keys": 28448,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "tracking_blocks.11.attn",
+   "kind": "across",
+   "sequences": 1,
+   "scored_sequences": 1,
+   "heads": 16,
+   "queries": 28448,
+   "keys": 56896,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "base.decoder.22.attn",
+   "kind": "within",
+   "sequences": 32,
+   "scored_sequences": 8,
+   "heads": 16,
+   "queries": 889,
+   "keys": 889,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "tracking_blocks.12.attn",
+   "kind": "within",
+   "sequences": 32,
+   "scored_sequences": 8,
+   "heads": 16,
+   "queries": 889,
+   "keys": 1778,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "base.decoder.23.attn",
+   "kind": "across",
+   "sequences": 1,
+   "scored_sequences": 1,
+   "heads": 16,
+   "queries": 28448,
+   "keys": 28448,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "tracking_blocks.13.attn",
+   "kind": "across",
+   "sequences": 1,
+   "scored_sequences": 1,
+   "heads": 16,
+   "queries": 28448,
+   "keys": 56896,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "base.decoder.24.attn",
+   "kind": "within",
+   "sequences": 32,
+   "scored_sequences": 8,
+   "heads": 16,
+   "queries": 889,
+   "keys": 889,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "tracking_blocks.14.attn",
+   "kind": "within",
+   "sequences": 32,
+   "scored_sequences": 8,
+   "heads": 16,
+   "queries": 889,
+   "keys": 1778,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "base.decoder.25.attn",
+   "kind": "across",
+   "sequences": 1,
+   "scored_sequences": 1,
+   "heads": 16,
+   "queries": 28448,
+   "keys": 28448,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "tracking_blocks.15.attn",
+   "kind": "across",
+   "sequences": 1,
+   "scored_sequences": 1,
+   "heads": 16,
+   "queries": 28448,
+   "keys": 56896,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "base.decoder.26.attn",
+   "kind": "within",
+   "sequences": 32,
+   "scored_sequences": 8,
+   "heads": 16,
+   "queries": 889,
+   "keys": 889,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "tracking_blocks.16.attn",
+   "kind": "within",
+   "sequences": 32,
+   "scored_sequences": 8,
+   "heads": 16,
+   "queries": 889,
+   "keys": 1778,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "base.decoder.27.attn",
+   "kind": "across",
+   "sequences": 1,
+   "scored_sequences": 1,
+   "heads": 16,
+   "queries": 28448,
+   "keys": 28448,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "tracking_blocks.17.attn",
+   "kind": "across",
+   "sequences": 1,
+   "scored_sequences": 1,
+   "heads": 16,
+   "queries": 28448,
+   "keys": 56896,
+   "skippable_pct": {
+    "12": 0.03734821383584421,
+    "17": 0.0013226180279135385,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "base.decoder.28.attn",
+   "kind": "within",
+   "sequences": 32,
+   "scored_sequences": 8,
+   "heads": 16,
+   "queries": 889,
+   "keys": 889,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "tracking_blocks.18.attn",
+   "kind": "within",
+   "sequences": 32,
+   "scored_sequences": 8,
+   "heads": 16,
+   "queries": 889,
+   "keys": 1778,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "base.decoder.29.attn",
+   "kind": "across",
+   "sequences": 1,
+   "scored_sequences": 1,
+   "heads": 16,
+   "queries": 28448,
+   "keys": 28448,
+   "skippable_pct": {
+    "12": 0.04914134609583945,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "tracking_blocks.19.attn",
+   "kind": "across",
+   "sequences": 1,
+   "scored_sequences": 1,
+   "heads": 16,
+   "queries": 28448,
+   "keys": 56896,
+   "skippable_pct": {
+    "12": 7.673514888900086,
+    "17": 2.7216329923917972,
+    "28": 0.05076333954753867
+   }
+  },
+  {
+   "module": "base.decoder.30.attn",
+   "kind": "within",
+   "sequences": 32,
+   "scored_sequences": 8,
+   "heads": 16,
+   "queries": 889,
+   "keys": 889,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "tracking_blocks.20.attn",
+   "kind": "within",
+   "sequences": 32,
+   "scored_sequences": 8,
+   "heads": 16,
+   "queries": 889,
+   "keys": 1778,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "base.decoder.31.attn",
+   "kind": "across",
+   "sequences": 1,
+   "scored_sequences": 1,
+   "heads": 16,
+   "queries": 28448,
+   "keys": 28448,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "tracking_blocks.21.attn",
+   "kind": "across",
+   "sequences": 1,
+   "scored_sequences": 1,
+   "heads": 16,
+   "queries": 28448,
+   "keys": 56896,
+   "skippable_pct": {
+    "12": 0.05391243009018995,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "base.decoder.32.attn",
+   "kind": "within",
+   "sequences": 32,
+   "scored_sequences": 8,
+   "heads": 16,
+   "queries": 889,
+   "keys": 889,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "tracking_blocks.22.attn",
+   "kind": "within",
+   "sequences": 32,
+   "scored_sequences": 8,
+   "heads": 16,
+   "queries": 889,
+   "keys": 1778,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "base.decoder.33.attn",
+   "kind": "across",
+   "sequences": 1,
+   "scored_sequences": 1,
+   "heads": 16,
+   "queries": 28448,
+   "keys": 28448,
+   "skippable_pct": {
+    "12": 0.43938144744515273,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "tracking_blocks.23.attn",
+   "kind": "across",
+   "sequences": 1,
+   "scored_sequences": 1,
+   "heads": 16,
+   "queries": 28448,
+   "keys": 56896,
+   "skippable_pct": {
+    "12": 1.9520582455786768,
+    "17": 0.0002519272434121026,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "base.decoder.34.attn",
+   "kind": "within",
+   "sequences": 32,
+   "scored_sequences": 8,
+   "heads": 16,
+   "queries": 889,
+   "keys": 889,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "tracking_blocks.24.attn",
+   "kind": "within",
+   "sequences": 32,
+   "scored_sequences": 8,
+   "heads": 16,
+   "queries": 889,
+   "keys": 1778,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "base.decoder.35.attn",
+   "kind": "across",
+   "sequences": 1,
+   "scored_sequences": 1,
+   "heads": 16,
+   "queries": 28448,
+   "keys": 28448,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "tracking_blocks.25.attn",
+   "kind": "across",
+   "sequences": 1,
+   "scored_sequences": 1,
+   "heads": 16,
+   "queries": 28448,
+   "keys": 56896,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "base.camera_decoder.blocks.0.attn",
+   "kind": "within",
+   "sequences": 32,
+   "scored_sequences": 8,
+   "heads": 16,
+   "queries": 889,
+   "keys": 889,
+   "skippable_pct": {
+    "12": 3.316326530612245,
+    "17": 0.5739795918367347,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "base.camera_decoder.blocks.1.attn",
+   "kind": "within",
+   "sequences": 32,
+   "scored_sequences": 8,
+   "heads": 16,
+   "queries": 889,
+   "keys": 889,
+   "skippable_pct": {
+    "12": 1.6103316326530612,
+    "17": 0.09566326530612244,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "base.camera_decoder.blocks.2.attn",
+   "kind": "within",
+   "sequences": 32,
+   "scored_sequences": 8,
+   "heads": 16,
+   "queries": 889,
+   "keys": 889,
+   "skippable_pct": {
+    "12": 0.430484693877551,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "base.camera_decoder.blocks.3.attn",
+   "kind": "within",
+   "sequences": 32,
+   "scored_sequences": 8,
+   "heads": 16,
+   "queries": 889,
+   "keys": 889,
+   "skippable_pct": {
+    "12": 1.1798469387755102,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "base.camera_decoder.blocks.4.attn",
+   "kind": "within",
+   "sequences": 32,
+   "scored_sequences": 8,
+   "heads": 16,
+   "queries": 889,
+   "keys": 889,
+   "skippable_pct": {
+    "12": 3.1409438775510203,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "base.point_decoder.blocks.0.attn",
+   "kind": "within",
+   "sequences": 32,
+   "scored_sequences": 8,
+   "heads": 16,
+   "queries": 889,
+   "keys": 889,
+   "skippable_pct": {
+    "12": 13.759566326530612,
+    "17": 13.759566326530612,
+    "28": 13.759566326530612
+   }
+  },
+  {
+   "module": "base.point_decoder.blocks.1.attn",
+   "kind": "within",
+   "sequences": 32,
+   "scored_sequences": 8,
+   "heads": 16,
+   "queries": 889,
+   "keys": 889,
+   "skippable_pct": {
+    "12": 4.591836734693878,
+    "17": 4.591836734693878,
+    "28": 4.591836734693878
+   }
+  },
+  {
+   "module": "base.point_decoder.blocks.2.attn",
+   "kind": "within",
+   "sequences": 32,
+   "scored_sequences": 8,
+   "heads": 16,
+   "queries": 889,
+   "keys": 889,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "base.point_decoder.blocks.3.attn",
+   "kind": "within",
+   "sequences": 32,
+   "scored_sequences": 8,
+   "heads": 16,
+   "queries": 889,
+   "keys": 889,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "base.point_decoder.blocks.4.attn",
+   "kind": "within",
+   "sequences": 32,
+   "scored_sequences": 8,
+   "heads": 16,
+   "queries": 889,
+   "keys": 889,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "base.conf_decoder.blocks.0.attn",
+   "kind": "within",
+   "sequences": 32,
+   "scored_sequences": 8,
+   "heads": 16,
+   "queries": 889,
+   "keys": 889,
+   "skippable_pct": {
+    "12": 7.222576530612245,
+    "17": 6.536989795918367,
+    "28": 4.384566326530612
+   }
+  },
+  {
+   "module": "base.conf_decoder.blocks.1.attn",
+   "kind": "within",
+   "sequences": 32,
+   "scored_sequences": 8,
+   "heads": 16,
+   "queries": 889,
+   "keys": 889,
+   "skippable_pct": {
+    "12": 4.575892857142857,
+    "17": 4.352678571428571,
+    "28": 4.2251275510204085
+   }
+  },
+  {
+   "module": "base.conf_decoder.blocks.2.attn",
+   "kind": "within",
+   "sequences": 32,
+   "scored_sequences": 8,
+   "heads": 16,
+   "queries": 889,
+   "keys": 889,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "base.conf_decoder.blocks.3.attn",
+   "kind": "within",
+   "sequences": 32,
+   "scored_sequences": 8,
+   "heads": 16,
+   "queries": 889,
+   "keys": 889,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "base.conf_decoder.blocks.4.attn",
+   "kind": "within",
+   "sequences": 32,
+   "scored_sequences": 8,
+   "heads": 16,
+   "queries": 889,
+   "keys": 889,
+   "skippable_pct": {
+    "12": 0.3985969387755102,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "track_decoder.blocks.0.attn",
+   "kind": "within",
+   "sequences": 32,
+   "scored_sequences": 8,
+   "heads": 16,
+   "queries": 889,
+   "keys": 889,
+   "skippable_pct": {
+    "12": 76.19579081632654,
+    "17": 76.05229591836735,
+    "28": 76.0204081632653
+   }
+  },
+  {
+   "module": "track_decoder.blocks.1.attn",
+   "kind": "across",
+   "sequences": 1,
+   "scored_sequences": 1,
+   "heads": 16,
+   "queries": 28448,
+   "keys": 28448,
+   "skippable_pct": {
+    "12": 34.688763095980214,
+    "17": 32.06831024150898,
+    "28": 27.335910635645195
+   }
+  },
+  {
+   "module": "track_decoder.blocks.2.attn",
+   "kind": "within",
+   "sequences": 32,
+   "scored_sequences": 8,
+   "heads": 16,
+   "queries": 889,
+   "keys": 889,
+   "skippable_pct": {
+    "12": 46.285076530612244,
+    "17": 42.52232142857143,
+    "28": 37.452168367346935
+   }
+  },
+  {
+   "module": "track_decoder.blocks.3.attn",
+   "kind": "across",
+   "sequences": 1,
+   "scored_sequences": 1,
+   "heads": 16,
+   "queries": 28448,
+   "keys": 28448,
+   "skippable_pct": {
+    "12": 30.810492871362786,
+    "17": 28.562182026584086,
+    "28": 25.31093526915884
+   }
+  },
+  {
+   "module": "track_decoder.blocks.4.attn",
+   "kind": "within",
+   "sequences": 32,
+   "scored_sequences": 8,
+   "heads": 16,
+   "queries": 889,
+   "keys": 889,
+   "skippable_pct": {
+    "12": 1.8016581632653061,
+    "17": 1.132015306122449,
+    "28": 0.12755102040816327
+   }
+  },
+  {
+   "module": "track_decoder.blocks.5.attn",
+   "kind": "across",
+   "sequences": 1,
+   "scored_sequences": 1,
+   "heads": 16,
+   "queries": 28448,
+   "keys": 28448,
+   "skippable_pct": {
+    "12": 6.055445514689618,
+    "17": 6.052303484888093,
+    "28": 6.04803032435802
+   }
+  },
+  {
+   "module": "track_decoder.blocks.6.attn",
+   "kind": "within",
+   "sequences": 32,
+   "scored_sequences": 8,
+   "heads": 16,
+   "queries": 889,
+   "keys": 889,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "track_decoder.blocks.7.attn",
+   "kind": "across",
+   "sequences": 1,
+   "scored_sequences": 1,
+   "heads": 16,
+   "queries": 28448,
+   "keys": 28448,
+   "skippable_pct": {
+    "12": 4.066666331516821,
+    "17": 1.510687928572865,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "track_decoder.blocks.8.attn",
+   "kind": "within",
+   "sequences": 32,
+   "scored_sequences": 8,
+   "heads": 16,
+   "queries": 889,
+   "keys": 889,
+   "skippable_pct": {
+    "12": 5.08609693877551,
+    "17": 3.4917091836734695,
+    "28": 1.2436224489795917
+   }
+  },
+  {
+   "module": "track_decoder.blocks.9.attn",
+   "kind": "across",
+   "sequences": 1,
+   "scored_sequences": 1,
+   "heads": 16,
+   "queries": 28448,
+   "keys": 28448,
+   "skippable_pct": {
+    "12": 0.014076293510828692,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "rigid_decoder.blocks.0.attn",
+   "kind": "within",
+   "sequences": 32,
+   "scored_sequences": 8,
+   "heads": 16,
+   "queries": 889,
+   "keys": 889,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "rigid_decoder.blocks.1.attn",
+   "kind": "within",
+   "sequences": 32,
+   "scored_sequences": 8,
+   "heads": 16,
+   "queries": 889,
+   "keys": 889,
+   "skippable_pct": {
+    "12": 0.1753826530612245,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "rigid_decoder.blocks.2.attn",
+   "kind": "within",
+   "sequences": 32,
+   "scored_sequences": 8,
+   "heads": 16,
+   "queries": 889,
+   "keys": 889,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "rigid_decoder.blocks.3.attn",
+   "kind": "within",
+   "sequences": 32,
+   "scored_sequences": 8,
+   "heads": 16,
+   "queries": 889,
+   "keys": 889,
+   "skippable_pct": {
+    "12": 0.0,
+    "17": 0.0,
+    "28": 0.0
+   }
+  },
+  {
+   "module": "rigid_decoder.blocks.4.attn",
+   "kind": "within",
+   "sequences": 32,
+   "scored_sequences": 8,
+   "heads": 16,
+   "queries": 889,
+   "keys": 889,
+   "skippable_pct": {
+    "12": 0.03188775510204082,
+    "17": 0.0,
+    "28": 0.0
+   }
+  }
+ ]
+}

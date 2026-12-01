@@ -1,0 +1,18 @@
+\begin{tabular}{lrrr}
+\toprule
+window (frames) & attention across GPUs & ms per frame & vs ring \\
+\midrule
+8 (4 per GPU) & ring & 173.9 &  \\
+8 (4 per GPU) & none & 164.7 & -5.3% $\pm$ 0.3 \\
+8 (4 per GPU) & allgather & 189.2 & +8.8% $\pm$ 0.2 \\
+8 (4 per GPU) & ulysses & 185.2 & +6.5% $\pm$ 0.2 \\
+16 (8 per GPU) & ring & 404.8 &  \\
+16 (8 per GPU) & none & 411.1 & +1.6% $\pm$ 0.5 \\
+16 (8 per GPU) & allgather & 421.3 & +4.1% $\pm$ 0.5 \\
+16 (8 per GPU) & ulysses & 416.4 & +2.9% $\pm$ 0.5 \\
+32 (16 per GPU) & ring & 1102.9 &  \\
+32 (16 per GPU) & none & 1102.0 & -0.1% $\pm$ 0.1 \\
+32 (16 per GPU) & allgather & 1110.7 & +0.7% $\pm$ 0.4 \\
+32 (16 per GPU) & ulysses & 1091.2 & -1.1% $\pm$ 0.3 \\
+\bottomrule
+\end{tabular}

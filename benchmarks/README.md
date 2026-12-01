@@ -212,6 +212,8 @@ per-clip speedups, range 4.45-5.20; 159.9 s against 33.7 s in all).
 The stream on two GPUs is 1.59, 1.77, 1.93 and 2.05 times as fast as on one at windows of 8, 16, 32 and 64 frames,
 and on four GPUs 3.58 and 3.88 times at 32 and 64.
 
+The result files behind every number here, and the charts and tables drawn from them, are in `benchmarks/results/`.
+
 ## Credits
 
 DROID videos: [DROID: A Large-Scale In-The-Wild Robot Manipulation Dataset](https://droid-dataset.github.io/),

@@ -1,0 +1,417 @@
+{
+ "gpus": 2,
+ "cases": {
+  "stream": {
+   "frames": 32,
+   "query": 31,
+   "one_gpu_pairs": {
+    "frames reversed vs one GPU": {
+     "track_max_diff": 0.016627738252282143,
+     "visibility_agree_pct": 99.74938631057739,
+     "fit_ok_agree_pct": 100.0,
+     "rot_p99_diff_deg": 1.3785218256754588,
+     "well_posed_pct": 99.88840449331097,
+     "rot_p99_diff_well_posed_deg": 1.3250041613986534,
+     "rot_max_diff_well_posed_deg": 81.79941614281569
+    },
+    "frames shuffled vs one GPU": {
+     "track_max_diff": 0.027964795008301735,
+     "visibility_agree_pct": 99.75828528404236,
+     "fit_ok_agree_pct": 100.0,
+     "rot_p99_diff_deg": 1.417853120529615,
+     "well_posed_pct": 99.88840449331097,
+     "rot_p99_diff_well_posed_deg": 1.3671342322571018,
+     "rot_max_diff_well_posed_deg": 119.56557762431244
+    },
+    "Triton attention vs one GPU": {
+     "track_max_diff": 0.01901860162615776,
+     "visibility_agree_pct": 99.761301279068,
+     "fit_ok_agree_pct": 100.0,
+     "rot_p99_diff_deg": 1.5334272066074077,
+     "well_posed_pct": 99.88840449331097,
+     "rot_p99_diff_well_posed_deg": 1.4654882650734733,
+     "rot_max_diff_well_posed_deg": 80.17922581691502
+    },
+    "Triton attention, rows in halves vs one GPU": {
+     "track_max_diff": 0.023486431688070297,
+     "visibility_agree_pct": 99.70025420188904,
+     "fit_ok_agree_pct": 100.0,
+     "rot_p99_diff_deg": 1.784711143260639,
+     "well_posed_pct": 99.88840449331097,
+     "rot_p99_diff_well_posed_deg": 1.7160674749255858,
+     "rot_max_diff_well_posed_deg": 127.06515641673123
+    },
+    "rows in halves vs one GPU": {
+     "track_max_diff": 0.021377427503466606,
+     "visibility_agree_pct": 99.70247149467468,
+     "fit_ok_agree_pct": 100.0,
+     "rot_p99_diff_deg": 1.7916510865072706,
+     "well_posed_pct": 99.88840449331097,
+     "rot_p99_diff_well_posed_deg": 1.7211673128891611,
+     "rot_max_diff_well_posed_deg": 64.89306281586295
+    },
+    "frames shuffled vs frames reversed": {
+     "track_max_diff": 0.01895890012383461,
+     "visibility_agree_pct": 99.74527359008789,
+     "fit_ok_agree_pct": 100.0,
+     "rot_p99_diff_deg": 1.4914742288261664,
+     "well_posed_pct": 99.88840449331097,
+     "rot_p99_diff_well_posed_deg": 1.4091210632305544,
+     "rot_max_diff_well_posed_deg": 81.58063261233444
+    },
+    "Triton attention vs frames reversed": {
+     "track_max_diff": 0.011419870890676975,
+     "visibility_agree_pct": 99.7556984424591,
+     "fit_ok_agree_pct": 100.0,
+     "rot_p99_diff_deg": 1.5673269089786737,
+     "well_posed_pct": 99.88840449331097,
+     "rot_p99_diff_well_posed_deg": 1.5066153822297579,
+     "rot_max_diff_well_posed_deg": 47.59368178405741
+    },
+    "Triton attention, rows in halves vs frames reversed": {
+     "track_max_diff": 0.02749268338084221,
+     "visibility_agree_pct": 99.69468712806702,
+     "fit_ok_agree_pct": 100.0,
+     "rot_p99_diff_deg": 1.9056612659834602,
+     "well_posed_pct": 99.88840449331097,
+     "rot_p99_diff_well_posed_deg": 1.8151230102434222,
+     "rot_max_diff_well_posed_deg": 113.24774717723517
+    },
+    "rows in halves vs frames reversed": {
+     "track_max_diff": 0.01833846978843212,
+     "visibility_agree_pct": 99.69861507415771,
+     "fit_ok_agree_pct": 100.0,
+     "rot_p99_diff_deg": 1.82463871158116,
+     "well_posed_pct": 99.88840449331097,
+     "rot_p99_diff_well_posed_deg": 1.7718126566017351,
+     "rot_max_diff_well_posed_deg": 68.7617515965659
+    },
+    "Triton attention vs frames shuffled": {
+     "track_max_diff": 0.012308591045439243,
+     "visibility_agree_pct": 99.75354075431824,
+     "fit_ok_agree_pct": 100.0,
+     "rot_p99_diff_deg": 1.5136640668429149,
+     "well_posed_pct": 99.88840449331097,
+     "rot_p99_diff_well_posed_deg": 1.4620119383708925,
+     "rot_max_diff_well_posed_deg": 56.47685316319001
+    },
+    "Triton attention, rows in halves vs frames shuffled": {
+     "track_max_diff": 0.03837453946471214,
+     "visibility_agree_pct": 99.70381259918213,
+     "fit_ok_agree_pct": 100.0,
+     "rot_p99_diff_deg": 2.0167216027302275,
+     "well_posed_pct": 99.88840449331097,
+     "rot_p99_diff_well_posed_deg": 1.9310073933689298,
+     "rot_max_diff_well_posed_deg": 133.08332207518214
+    },
+    "rows in halves vs frames shuffled": {
+     "track_max_diff": 0.02008233591914177,
+     "visibility_agree_pct": 99.70565438270569,
+     "fit_ok_agree_pct": 100.0,
+     "rot_p99_diff_deg": 1.8114537553787795,
+     "well_posed_pct": 99.88840449331097,
+     "rot_p99_diff_well_posed_deg": 1.7256533257444158,
+     "rot_max_diff_well_posed_deg": 98.66522644922024
+    },
+    "Triton attention, rows in halves vs Triton attention": {
+     "track_max_diff": 0.03419702127575874,
+     "visibility_agree_pct": 99.69465136528015,
+     "fit_ok_agree_pct": 100.0,
+     "rot_p99_diff_deg": 1.846620757162914,
+     "well_posed_pct": 99.88840449331097,
+     "rot_p99_diff_well_posed_deg": 1.751979691092309,
+     "rot_max_diff_well_posed_deg": 137.51663146331495
+    },
+    "rows in halves vs Triton attention": {
+     "track_max_diff": 0.01938592456281185,
+     "visibility_agree_pct": 99.70133304595947,
+     "fit_ok_agree_pct": 100.0,
+     "rot_p99_diff_deg": 1.749295270388235,
+     "well_posed_pct": 99.88840449331097,
+     "rot_p99_diff_well_posed_deg": 1.6954758654362356,
+     "rot_max_diff_well_posed_deg": 71.69996695323339
+    },
+    "rows in halves vs Triton attention, rows in halves": {
+     "track_max_diff": 0.028540339320898056,
+     "visibility_agree_pct": 99.74353909492493,
+     "fit_ok_agree_pct": 100.0,
+     "rot_p99_diff_deg": 1.5045650351123125,
+     "well_posed_pct": 99.88840449331097,
+     "rot_p99_diff_well_posed_deg": 1.449608328746863,
+     "rot_max_diff_well_posed_deg": 113.59348372923127
+    }
+   },
+   "split_pairs": {
+    "split vs one GPU": {
+     "track_max_diff": 0.023291146382689476,
+     "visibility_agree_pct": 99.70561861991882,
+     "fit_ok_agree_pct": 100.0,
+     "rot_p99_diff_deg": 1.69845279126985,
+     "well_posed_pct": 99.88840449331097,
+     "rot_p99_diff_well_posed_deg": 1.6327399176783643,
+     "rot_max_diff_well_posed_deg": 144.94428947744967
+    },
+    "split vs frames reversed": {
+     "track_max_diff": 0.01718238554894924,
+     "visibility_agree_pct": 99.70500469207764,
+     "fit_ok_agree_pct": 100.0,
+     "rot_p99_diff_deg": 1.8093010721102243,
+     "well_posed_pct": 99.88840449331097,
+     "rot_p99_diff_well_posed_deg": 1.7294395406642542,
+     "rot_max_diff_well_posed_deg": 124.53067943749008
+    },
+    "split vs frames shuffled": {
+     "track_max_diff": 0.01904008351266384,
+     "visibility_agree_pct": 99.70924854278564,
+     "fit_ok_agree_pct": 100.0,
+     "rot_p99_diff_deg": 1.821508678232296,
+     "well_posed_pct": 99.88840449331097,
+     "rot_p99_diff_well_posed_deg": 1.7501392223834398,
+     "rot_max_diff_well_posed_deg": 147.53513541715878
+    },
+    "split vs Triton attention": {
+     "track_max_diff": 0.014950118027627468,
+     "visibility_agree_pct": 99.70555901527405,
+     "fit_ok_agree_pct": 100.0,
+     "rot_p99_diff_deg": 1.7522760147656467,
+     "well_posed_pct": 99.88840449331097,
+     "rot_p99_diff_well_posed_deg": 1.6773177146780718,
+     "rot_max_diff_well_posed_deg": 132.2891664802919
+    },
+    "split vs Triton attention, rows in halves": {
+     "track_max_diff": 0.020692290738224983,
+     "visibility_agree_pct": 99.73942637443542,
+     "fit_ok_agree_pct": 100.0,
+     "rot_p99_diff_deg": 1.638745559732759,
+     "well_posed_pct": 99.88840449331097,
+     "rot_p99_diff_well_posed_deg": 1.5626512208113712,
+     "rot_max_diff_well_posed_deg": 151.57969571559678
+    },
+    "split vs rows in halves": {
+     "track_max_diff": 0.01654478907585144,
+     "visibility_agree_pct": 99.75471496582031,
+     "fit_ok_agree_pct": 100.0,
+     "rot_p99_diff_deg": 1.4818725623139153,
+     "well_posed_pct": 99.88840449331097,
+     "rot_p99_diff_well_posed_deg": 1.3988534931062975,
+     "rot_max_diff_well_posed_deg": 147.59323180361432
+    }
+   },
+   "broken_split": {
+    "track_max_diff": 0.3606328070163727,
+    "visibility_agree_pct": 82.2907030582428,
+    "fit_ok_agree_pct": 100.0,
+    "rot_p99_diff_deg": 141.15952356480656,
+    "well_posed_pct": 99.88840449331097,
+    "rot_p99_diff_well_posed_deg": 140.82034388444697,
+    "rot_max_diff_well_posed_deg": 179.9983619325716
+   }
+  },
+  "offline": {
+   "frames": 40,
+   "query": 0,
+   "one_gpu_pairs": {
+    "frames reversed vs one GPU": {
+     "track_max_diff": 0.015382586047053337,
+     "visibility_agree_pct": 99.69104528427124,
+     "fit_ok_agree_pct": 100.0,
+     "rot_p99_diff_deg": 2.7862405628414137,
+     "well_posed_pct": 99.5991443914844,
+     "rot_p99_diff_well_posed_deg": 2.5475232415992415,
+     "rot_max_diff_well_posed_deg": 85.98629417058085
+    },
+    "frames shuffled vs one GPU": {
+     "track_max_diff": 0.015940910205245018,
+     "visibility_agree_pct": 99.68136548995972,
+     "fit_ok_agree_pct": 100.0,
+     "rot_p99_diff_deg": 2.932649322451251,
+     "well_posed_pct": 99.5991443914844,
+     "rot_p99_diff_well_posed_deg": 2.6222902451036068,
+     "rot_max_diff_well_posed_deg": 67.94997951980362
+    },
+    "Triton attention vs one GPU": {
+     "track_max_diff": 0.019252795726060867,
+     "visibility_agree_pct": 99.68035817146301,
+     "fit_ok_agree_pct": 100.0,
+     "rot_p99_diff_deg": 2.943797421067149,
+     "well_posed_pct": 99.5991443914844,
+     "rot_p99_diff_well_posed_deg": 2.6945017908776796,
+     "rot_max_diff_well_posed_deg": 79.24032324155836
+    },
+    "Triton attention, rows in halves vs one GPU": {
+     "track_max_diff": 0.017129085958003998,
+     "visibility_agree_pct": 99.66073632240295,
+     "fit_ok_agree_pct": 100.0,
+     "rot_p99_diff_deg": 3.3405718814526892,
+     "well_posed_pct": 99.5991443914844,
+     "rot_p99_diff_well_posed_deg": 2.9725986703874168,
+     "rot_max_diff_well_posed_deg": 71.11909630769456
+    },
+    "rows in halves vs one GPU": {
+     "track_max_diff": 0.020830418914556503,
+     "visibility_agree_pct": 99.66035485267639,
+     "fit_ok_agree_pct": 100.0,
+     "rot_p99_diff_deg": 3.3801957790045214,
+     "well_posed_pct": 99.5991443914844,
+     "rot_p99_diff_well_posed_deg": 3.1884438903760897,
+     "rot_max_diff_well_posed_deg": 166.33485081545186
+    },
+    "frames shuffled vs frames reversed": {
+     "track_max_diff": 0.012694101780653,
+     "visibility_agree_pct": 99.69555735588074,
+     "fit_ok_agree_pct": 100.0,
+     "rot_p99_diff_deg": 3.0036154373273654,
+     "well_posed_pct": 99.5991443914844,
+     "rot_p99_diff_well_posed_deg": 2.65944542315642,
+     "rot_max_diff_well_posed_deg": 83.29622441520294
+    },
+    "Triton attention vs frames reversed": {
+     "track_max_diff": 0.012544381432235241,
+     "visibility_agree_pct": 99.68777298927307,
+     "fit_ok_agree_pct": 100.0,
+     "rot_p99_diff_deg": 2.818620317447949,
+     "well_posed_pct": 99.5991443914844,
+     "rot_p99_diff_well_posed_deg": 2.5023296546936615,
+     "rot_max_diff_well_posed_deg": 96.59254589070399
+    },
+    "Triton attention, rows in halves vs frames reversed": {
+     "track_max_diff": 0.022131891921162605,
+     "visibility_agree_pct": 99.66066479682922,
+     "fit_ok_agree_pct": 100.0,
+     "rot_p99_diff_deg": 3.556816870394495,
+     "well_posed_pct": 99.5991443914844,
+     "rot_p99_diff_well_posed_deg": 3.27076281701131,
+     "rot_max_diff_well_posed_deg": 88.475689855813
+    },
+    "rows in halves vs frames reversed": {
+     "track_max_diff": 0.01836705394089222,
+     "visibility_agree_pct": 99.66380000114441,
+     "fit_ok_agree_pct": 100.0,
+     "rot_p99_diff_deg": 3.4273129808758127,
+     "well_posed_pct": 99.5991443914844,
+     "rot_p99_diff_well_posed_deg": 3.253529944287741,
+     "rot_max_diff_well_posed_deg": 164.07328489825932
+    },
+    "Triton attention vs frames shuffled": {
+     "track_max_diff": 0.013537085615098476,
+     "visibility_agree_pct": 99.68748092651367,
+     "fit_ok_agree_pct": 100.0,
+     "rot_p99_diff_deg": 2.4899655226523296,
+     "well_posed_pct": 99.5991443914844,
+     "rot_p99_diff_well_posed_deg": 2.285806286798876,
+     "rot_max_diff_well_posed_deg": 89.29901310721972
+    },
+    "Triton attention, rows in halves vs frames shuffled": {
+     "track_max_diff": 0.018657611683011055,
+     "visibility_agree_pct": 99.66161251068115,
+     "fit_ok_agree_pct": 100.0,
+     "rot_p99_diff_deg": 2.8984594556124614,
+     "well_posed_pct": 99.5991443914844,
+     "rot_p99_diff_well_posed_deg": 2.6633421540391424,
+     "rot_max_diff_well_posed_deg": 75.96814147902512
+    },
+    "rows in halves vs frames shuffled": {
+     "track_max_diff": 0.02259162999689579,
+     "visibility_agree_pct": 99.65761303901672,
+     "fit_ok_agree_pct": 100.0,
+     "rot_p99_diff_deg": 3.127174442726441,
+     "well_posed_pct": 99.5991443914844,
+     "rot_p99_diff_well_posed_deg": 2.8536340296419116,
+     "rot_max_diff_well_posed_deg": 148.78869335021608
+    },
+    "Triton attention, rows in halves vs Triton attention": {
+     "track_max_diff": 0.01709195040166378,
+     "visibility_agree_pct": 99.65225458145142,
+     "fit_ok_agree_pct": 100.0,
+     "rot_p99_diff_deg": 3.1529391176813846,
+     "well_posed_pct": 99.5991443914844,
+     "rot_p99_diff_well_posed_deg": 2.9596511517290094,
+     "rot_max_diff_well_posed_deg": 64.79973903294234
+    },
+    "rows in halves vs Triton attention": {
+     "track_max_diff": 0.020724067464470863,
+     "visibility_agree_pct": 99.65468645095825,
+     "fit_ok_agree_pct": 100.0,
+     "rot_p99_diff_deg": 3.1633649242636963,
+     "well_posed_pct": 99.5991443914844,
+     "rot_p99_diff_well_posed_deg": 2.952049149294409,
+     "rot_max_diff_well_posed_deg": 169.43762049816323
+    },
+    "rows in halves vs Triton attention, rows in halves": {
+     "track_max_diff": 0.014206103049218655,
+     "visibility_agree_pct": 99.68200325965881,
+     "fit_ok_agree_pct": 100.0,
+     "rot_p99_diff_deg": 2.8666341807740197,
+     "well_posed_pct": 99.5991443914844,
+     "rot_p99_diff_well_posed_deg": 2.656576740812756,
+     "rot_max_diff_well_posed_deg": 175.06404006334702
+    }
+   },
+   "split_pairs": {
+    "split vs one GPU": {
+     "track_max_diff": 0.016638176515698433,
+     "visibility_agree_pct": 99.6639609336853,
+     "fit_ok_agree_pct": 100.0,
+     "rot_p99_diff_deg": 3.6609493388122933,
+     "well_posed_pct": 99.5991443914844,
+     "rot_p99_diff_well_posed_deg": 3.3034180205093815,
+     "rot_max_diff_well_posed_deg": 106.84693307045245
+    },
+    "split vs frames reversed": {
+     "track_max_diff": 0.013180896639823914,
+     "visibility_agree_pct": 99.66211318969727,
+     "fit_ok_agree_pct": 100.0,
+     "rot_p99_diff_deg": 4.038933501258118,
+     "well_posed_pct": 99.5991443914844,
+     "rot_p99_diff_well_posed_deg": 3.6967822323331796,
+     "rot_max_diff_well_posed_deg": 114.71707772605906
+    },
+    "split vs frames shuffled": {
+     "track_max_diff": 0.017837433144450188,
+     "visibility_agree_pct": 99.66036677360535,
+     "fit_ok_agree_pct": 100.0,
+     "rot_p99_diff_deg": 3.1102610759035825,
+     "well_posed_pct": 99.5991443914844,
+     "rot_p99_diff_well_posed_deg": 2.9010053248793555,
+     "rot_max_diff_well_posed_deg": 86.22423463836353
+    },
+    "split vs Triton attention": {
+     "track_max_diff": 0.01908121630549431,
+     "visibility_agree_pct": 99.65423941612244,
+     "fit_ok_agree_pct": 100.0,
+     "rot_p99_diff_deg": 3.1927431182493256,
+     "well_posed_pct": 99.5991443914844,
+     "rot_p99_diff_well_posed_deg": 2.9947745507182986,
+     "rot_max_diff_well_posed_deg": 91.82379261311303
+    },
+    "split vs Triton attention, rows in halves": {
+     "track_max_diff": 0.009886053390800953,
+     "visibility_agree_pct": 99.68463778495789,
+     "fit_ok_agree_pct": 100.0,
+     "rot_p99_diff_deg": 2.676737302824013,
+     "well_posed_pct": 99.5991443914844,
+     "rot_p99_diff_well_posed_deg": 2.470492471072357,
+     "rot_max_diff_well_posed_deg": 84.17626593337819
+    },
+    "split vs rows in halves": {
+     "track_max_diff": 0.013185655698180199,
+     "visibility_agree_pct": 99.68019723892212,
+     "fit_ok_agree_pct": 100.0,
+     "rot_p99_diff_deg": 2.668570757702728,
+     "well_posed_pct": 99.5991443914844,
+     "rot_p99_diff_well_posed_deg": 2.4249599365193473,
+     "rot_max_diff_well_posed_deg": 132.45803414337675
+    }
+   },
+   "broken_split": {
+    "track_max_diff": 0.4043908417224884,
+    "visibility_agree_pct": 78.97887229919434,
+    "fit_ok_agree_pct": 100.0,
+    "rot_p99_diff_deg": 137.79072847190292,
+    "well_posed_pct": 99.5991443914844,
+    "rot_p99_diff_well_posed_deg": 137.340325309607,
+    "rot_max_diff_well_posed_deg": 179.99837231477767
+   }
+  }
+ }
+}

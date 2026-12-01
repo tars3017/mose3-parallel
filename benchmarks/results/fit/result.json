@@ -1,0 +1,183 @@
+{
+ "profile": "full",
+ "clip": "spin",
+ "references": 12000,
+ "windows": {
+  "8": {
+   "size": [
+    476,
+    364
+   ],
+   "released": {
+    "seconds": 0.7063237577676773,
+    "kernels": 40121,
+    "errors": {
+     "all": {
+      "max_deg": 0.08804045236644219,
+      "p99.9_deg": 0.03565894012005903,
+      "pixels_over_0.1_deg": 0
+     },
+     "well_posed": {
+      "max_deg": 0.08804045236644219,
+      "p99.9_deg": 0.03565894012005903,
+      "pixels_over_0.1_deg": 0
+     },
+     "well_posed_pct": 100.0,
+     "near_degenerate_pct": 0.0,
+     "translation_max": 0.0004145063867326826
+    }
+   },
+   "ours": {
+    "seconds": 0.02467322163283825,
+    "kernels": 43,
+    "errors": {
+     "all": {
+      "max_deg": 0.01121805251736418,
+      "p99.9_deg": 0.003685815302226102,
+      "pixels_over_0.1_deg": 0
+     },
+     "well_posed": {
+      "max_deg": 0.01121805251736418,
+      "p99.9_deg": 0.003685815302226102,
+      "pixels_over_0.1_deg": 0
+     },
+     "well_posed_pct": 100.0,
+     "near_degenerate_pct": 0.0,
+     "translation_max": 4.298604108043946e-05
+    }
+   }
+  },
+  "16": {
+   "size": [
+    476,
+    364
+   ],
+   "released": {
+    "seconds": 1.3923668405041099,
+    "kernels": 85536,
+    "errors": {
+     "all": {
+      "max_deg": 2.6066174881069024,
+      "p99.9_deg": 0.08698063395343315,
+      "pixels_over_0.1_deg": 2449
+     },
+     "well_posed": {
+      "max_deg": 0.7967275065455823,
+      "p99.9_deg": 0.0851975489246938,
+      "pixels_over_0.1_deg": 2427
+     },
+     "well_posed_pct": 99.99865330747684,
+     "near_degenerate_pct": 0.0,
+     "translation_max": 0.011774814687669277
+    }
+   },
+   "ours": {
+    "seconds": 0.04653266537934542,
+    "kernels": 41,
+    "errors": {
+     "all": {
+      "max_deg": 0.04073628943093259,
+      "p99.9_deg": 0.0023767041939566865,
+      "pixels_over_0.1_deg": 0
+     },
+     "well_posed": {
+      "max_deg": 0.021233713059990368,
+      "p99.9_deg": 0.0023703675234691534,
+      "pixels_over_0.1_deg": 0
+     },
+     "well_posed_pct": 99.99865330747684,
+     "near_degenerate_pct": 0.0,
+     "translation_max": 0.0001918992929859087
+    }
+   }
+  },
+  "32": {
+   "size": [
+    476,
+    364
+   ],
+   "released": {
+    "seconds": 3.0985666690394282,
+    "kernels": 176366,
+    "errors": {
+     "all": {
+      "max_deg": 9.469959531424033,
+      "p99.9_deg": 0.10411214554698105,
+      "pixels_over_0.1_deg": 5657
+     },
+     "well_posed": {
+      "max_deg": 1.3040779195885621,
+      "p99.9_deg": 0.07088067144304434,
+      "pixels_over_0.1_deg": 3318
+     },
+     "well_posed_pct": 99.76701598753645,
+     "near_degenerate_pct": 0.0010612185320778434,
+     "translation_max": 0.05852753296494484
+    }
+   },
+   "ours": {
+    "seconds": 0.07098185271024704,
+    "kernels": 38,
+    "errors": {
+     "all": {
+      "max_deg": 1.4160193129219214,
+      "p99.9_deg": 0.006639569904666267,
+      "pixels_over_0.1_deg": 49
+     },
+     "well_posed": {
+      "max_deg": 0.034368563570368854,
+      "p99.9_deg": 0.005326012459080644,
+      "pixels_over_0.1_deg": 0
+     },
+     "well_posed_pct": 99.76701598753645,
+     "near_degenerate_pct": 0.0010612185320778434,
+     "translation_max": 0.008760565891861916
+    }
+   }
+  },
+  "64": {
+   "size": [
+    476,
+    364
+   ],
+   "released": {
+    "seconds": 6.078299527056515,
+    "kernels": 358025,
+    "errors": {
+     "all": {
+      "max_deg": 35.35986013881779,
+      "p99.9_deg": 0.13351153193772358,
+      "pixels_over_0.1_deg": 16546
+     },
+     "well_posed": {
+      "max_deg": 7.023528883644747,
+      "p99.9_deg": 0.11145447814815353,
+      "pixels_over_0.1_deg": 12927
+     },
+     "well_posed_pct": 99.83863508773473,
+     "near_degenerate_pct": 0.0005863151121254362,
+     "translation_max": 0.2479267120361328
+    }
+   },
+   "ours": {
+    "seconds": 0.138863580301404,
+    "kernels": 33,
+    "errors": {
+     "all": {
+      "max_deg": 0.2975093901373553,
+      "p99.9_deg": 0.006690655870497073,
+      "pixels_over_0.1_deg": 22
+     },
+     "well_posed": {
+      "max_deg": 0.10772099929602721,
+      "p99.9_deg": 0.005985194225475342,
+      "pixels_over_0.1_deg": 1
+     },
+     "well_posed_pct": 99.83863508773473,
+     "near_degenerate_pct": 0.0005863151121254362,
+     "translation_max": 0.0020945812575519085
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,85 @@
+{
+ "profile": "full",
+ "window": 32,
+ "references": 12000,
+ "clips": {
+  "spin": {
+   "frames": 32,
+   "size": [
+    476,
+    364
+   ],
+   "by_gpus": [
+    {
+     "gpus": 1,
+     "pixel_partition_s": 0.07037637475878,
+     "frame_partition_s": 0.0701495110988617,
+     "frames_per_gpu": 31
+    },
+    {
+     "gpus": 2,
+     "pixel_partition_s": 0.03708170633763075,
+     "frame_partition_s": 0.047932558692991734,
+     "frames_per_gpu": 16
+    },
+    {
+     "gpus": 4,
+     "pixel_partition_s": 0.018559684045612812,
+     "frame_partition_s": 0.02540130913257599,
+     "frames_per_gpu": 8
+    },
+    {
+     "gpus": 8,
+     "pixel_partition_s": 0.00907769612967968,
+     "frame_partition_s": 0.024058272130787373,
+     "frames_per_gpu": 4
+    },
+    {
+     "gpus": 16,
+     "pixel_partition_s": 0.004607894457876682,
+     "frame_partition_s": 0.023362201638519764,
+     "frames_per_gpu": 2
+    }
+   ]
+  },
+  "droid_open_door": {
+   "frames": 32,
+   "size": [
+    294,
+    518
+   ],
+   "by_gpus": [
+    {
+     "gpus": 1,
+     "pixel_partition_s": 0.062231773510575294,
+     "frame_partition_s": 0.06326815392822027,
+     "frames_per_gpu": 31
+    },
+    {
+     "gpus": 2,
+     "pixel_partition_s": 0.032128917053341866,
+     "frame_partition_s": 0.04192805290222168,
+     "frames_per_gpu": 16
+    },
+    {
+     "gpus": 4,
+     "pixel_partition_s": 0.01602110732346773,
+     "frame_partition_s": 0.022658457048237324,
+     "frames_per_gpu": 8
+    },
+    {
+     "gpus": 8,
+     "pixel_partition_s": 0.008911820128560066,
+     "frame_partition_s": 0.02112316805869341,
+     "frames_per_gpu": 4
+    },
+    {
+     "gpus": 16,
+     "pixel_partition_s": 0.0044809672981500626,
+     "frame_partition_s": 0.020821492187678814,
+     "frames_per_gpu": 2
+    }
+   ]
+  }
+ }
+}
