@@ -1,11 +1,13 @@
-"""Shared pieces of the benchmark: the suite (clips.json), the network step and the evaluation grid.
+"""Shared pieces of the benchmark: the suite (clips.json), the network step, the SE(3) fits, timing, and accuracy
+against the reference answers.
 
 The scripts run from the repository root (`python benchmarks/<script>.py`, or under torchrun) with the package
 installed (`pip install -e .`). Video paths in clips.json are relative to the repository root.
 
-Outputs are tensors at full resolution, in the coordinates of the first frame's camera (as inference.py writes them):
-tracks [T, H, W, 3], visibility [T, H, W] logits, se3_quat [T, H, W, 4] (w x y z), se3_trans [T, H, W, 3] and se3_ok
-[T, H, W]. They are compared on the evaluation grid: every `eval_stride`-th pixel of every `eval_stride`-th row.
+A method's outputs are CPU tensors at full resolution, in the coordinates of the first frame's camera (as inference.py
+writes them): tracks [T, H, W, 3], visibility [T, H, W] logits, se3_quat [T, H, W, 4] (w x y z), se3_trans
+[T, H, W, 3] and se3_ok [T, H, W]. Accuracy is measured on the evaluation grid: every `eval_stride`-th pixel of
+every `eval_stride`-th row.
 """
 
 import argparse
@@ -14,6 +16,7 @@ import json
 import os
 import platform
 import subprocess
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -23,6 +26,8 @@ import torch.distributed as dist
 import torch.nn.functional as F
 
 from mose3.models.mose3 import MoSE3
+from mose3.parallel import init_distributed
+from mose3.parallel.se3 import ReferencePool, fit_pixel_rows
 from mose3.utils.video_io import load_video_clip
 
 REPO = Path(__file__).resolve().parent.parent
@@ -31,8 +36,11 @@ PROFILES = tuple(json.loads(CONFIG_PATH.read_text())["profiles"])
 OUTPUT_KEYS = ("tracks", "visibility", "se3_quat", "se3_trans", "se3_ok")
 REFERENCE_SEED = 0          # the released fit samples its reference pixels with this seed
 EMBEDDING_EPS = 1e-6        # the released fit normalizes the rigidity embeddings with this epsilon
+GB = 1e9
+DIVISION_GUARD = 1e-30      # keeps a ratio finite when its denominator is zero
 HASH_BLOCK = 1 << 24        # bytes read at a time when hashing a file
 NVIDIA_SMI_TIMEOUT_S = 30
+UNTIMED_PUSHES = 2          # new stream frames left out of a frame rate: the first calls of a shape may still compile
 
 
 class HelpFormatter(argparse.ArgumentDefaultsHelpFormatter, argparse.RawDescriptionHelpFormatter):
@@ -103,6 +111,15 @@ def forward(model, frames_u8, query_idx, device, bf16=True):
     return out, tracks, camera_poses
 
 
+def to_pinned(tensors):
+    """Starts copying GPU tensors into pinned host memory and returns the host tensors; the caller synchronizes."""
+    host = {}
+    for key, value in tensors.items():
+        host[key] = torch.empty(value.shape, dtype=value.dtype, pin_memory=True)
+        host[key].copy_(value, non_blocking=True)
+    return host
+
+
 def reference_pixels(num_pixels, num_reference_points, device):
     """Returns the query pixels the released fit pools over: the first `num_reference_points` of a seeded random
     permutation."""
@@ -114,6 +131,23 @@ def reference_pixels(num_pixels, num_reference_points, device):
 def query_embedding(rigidity_emb, query_idx):
     """Returns the query frame's rigidity embeddings [pixels, D] as float32 unit vectors, as the released fit does."""
     return F.normalize(rigidity_emb[query_idx].reshape(-1, rigidity_emb.shape[-1]).float(), dim=-1, eps=EMBEDDING_EPS)
+
+
+def attention_fit(tracks, rigidity_emb, query_idx, num_reference_points, temperature):
+    """Runs the attention fit (`mose3.parallel.se3`, the per-pixel SE(3) fit of the multi-GPU code) on one GPU, every
+    query pixel in one call, with the reference pixels of the released fit.
+
+    Returns:
+        On the GPU, as `fit_per_pixel_se3` returns them: `quat` [T, H, W, 4], `trans` [T, H, W, 3], `ok` [T, H, W].
+    """
+    T, H, W, _ = tracks.shape
+    P = H * W
+    reference_index = reference_pixels(P, num_reference_points, tracks.device)
+    embedding = query_embedding(rigidity_emb, query_idx)
+    pool = ReferencePool(embedding, reference_index, tracks.reshape(T, P, 3)[:, reference_index].contiguous(),
+                         query_idx)
+    quat, trans, ok = fit_pixel_rows(embedding, pool, slice(0, P), temperature)
+    return {"quat": quat.view(T, H, W, 4), "trans": trans.view(T, H, W, 3), "ok": ok.view(T, H, W)}
 
 
 def grid(H, W, stride):
@@ -133,12 +167,105 @@ def extent(points):
     return (points.amax(0) - points.amin(0)).norm().item()
 
 
+def check_output(output, T, H, W):
+    """Checks that a method returned every output, on the CPU, at full resolution."""
+    shapes = {"tracks": (T, H, W, 3), "visibility": (T, H, W), "se3_quat": (T, H, W, 4), "se3_trans": (T, H, W, 3),
+              "se3_ok": (T, H, W)}
+    for key, shape in shapes.items():
+        value = output.get(key)
+        if not torch.is_tensor(value):
+            raise ValueError(f"output '{key}' missing")
+        if value.device.type != "cpu":
+            raise ValueError(f"output '{key}' must be in host memory, got {value.device}")
+        if tuple(value.shape) != shape:
+            raise ValueError(f"output '{key}' has shape {tuple(value.shape)}, expected {shape}")
+
+
+def timed_call(function):
+    """Returns the result and the wall-clock seconds of one call.
+
+    A method returns its outputs in host memory, so its GPU work is finished when it returns; the synchronizations
+    only keep work queued before or after the call out of the interval.
+    """
+    torch.cuda.synchronize()
+    start = time.perf_counter()
+    result = function()
+    torch.cuda.synchronize()
+    return result, time.perf_counter() - start
+
+
+def _quat_to_rot(q):
+    w, x, y, z = q[:, 0], q[:, 1], q[:, 2], q[:, 3]
+    return np.stack([1 - 2 * (y * y + z * z), 2 * (x * y - w * z), 2 * (x * z + w * y),
+                     2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x),
+                     2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y)], -1).reshape(-1, 3, 3)
+
+
+def _stats(values, prefix, quantiles=(50, 90, 99), maximum=False):
+    empty = values.size == 0
+    result = {f"{prefix}_p{q}": float("nan") if empty else float(np.percentile(values, q)) for q in quantiles}
+    if maximum:
+        result[f"{prefix}_max"] = float("nan") if empty else float(values.max())
+    return result
+
+
+def accuracy(pred, ref, query_idx, scene_size):
+    """Scores outputs against the reference on the evaluation grid, over every frame but the query frame.
+
+    Tracks: one global scale and translation are fitted on the points the reference sees (the paper's protocol),
+    then the distance is taken as a share of the scene size; also without the alignment (raw). Visibility: agreement
+    of the signs of the logits. SE(3): the rotation angle between the two fits, and the translation in the aligned
+    coordinates (x' = s x + b, so t' = s t + b - R b), where both fits are valid.
+    """
+    T = ref["tracks"].shape[0]
+    frames = [t for t in range(T) if t != query_idx]
+    p = pred["tracks"][frames].reshape(-1, 3).astype(np.float64)
+    r = ref["tracks"][frames].reshape(-1, 3).astype(np.float64)
+    mask = (ref["visibility"][frames].reshape(-1) > 0) & np.isfinite(p).all(1)
+    p_mean, r_mean = p[mask].mean(0), r[mask].mean(0)
+    p_centred, r_centred = p[mask] - p_mean, r[mask] - r_mean
+    scale = float((p_centred * r_centred).sum() / max((p_centred ** 2).sum(), DIVISION_GUARD))
+    shift = r_mean - scale * p_mean
+    aligned = np.linalg.norm(scale * p[mask] + shift - r[mask], axis=1) / scene_size
+    raw = np.linalg.norm(p[mask] - r[mask], axis=1) / scene_size
+    result = {"track_points": int(mask.sum()), "scale": scale}
+    result.update(_stats(aligned, "track_err"))
+    result.update(_stats(raw, "track_err_raw", quantiles=(50, 99)))
+    result["vis_agree_pct"] = float(100 * ((pred["visibility"][frames] > 0) == (ref["visibility"][frames] > 0)).mean())
+
+    ok_p, ok_r = pred["se3_ok"][frames].reshape(-1), ref["se3_ok"][frames].reshape(-1)
+    both = ok_p & ok_r
+    qp = pred["se3_quat"][frames].reshape(-1, 4)[both].astype(np.float64)
+    qr = ref["se3_quat"][frames].reshape(-1, 4)[both].astype(np.float64)
+    qp /= np.maximum(np.linalg.norm(qp, axis=1, keepdims=True), DIVISION_GUARD)
+    qr /= np.maximum(np.linalg.norm(qr, axis=1, keepdims=True), DIVISION_GUARD)
+    angle = np.degrees(2 * np.arccos(np.clip(np.abs((qp * qr).sum(1)), 0, 1)))
+    tp = pred["se3_trans"][frames].reshape(-1, 3)[both].astype(np.float64)
+    tr = ref["se3_trans"][frames].reshape(-1, 3)[both].astype(np.float64)
+    tp = scale * tp + shift - _quat_to_rot(qp) @ shift
+    trans = np.linalg.norm(tp - tr, axis=1) / scene_size
+    result.update(_stats(angle, "rot_err_deg", quantiles=(50, 99), maximum=True))
+    result["rot_err_over_1deg_pct"] = float(100 * (angle > 1).mean()) if angle.size else float("nan")
+    result.update(_stats(trans, "trans_err", quantiles=(50, 99)))
+    result["se3_ok_mismatch_pct"] = float(100 * (ok_p != ok_r).mean())
+    return result
+
+
 def sha256(path):
     digest = hashlib.sha256()
     with open(path, "rb") as file:
         for block in iter(lambda: file.read(HASH_BLOCK), b""):
             digest.update(block)
     return digest.hexdigest()
+
+
+def join_process_group():
+    """Joins the process group when launched with torchrun; returns whether this process reports the results (rank 0,
+    or the only process)."""
+    if "WORLD_SIZE" not in os.environ:
+        return True
+    init_distributed()
+    return dist.get_rank() == 0
 
 
 def world_size():
@@ -179,3 +306,10 @@ def environment(own_process_ids=()):
     except (OSError, StopIteration):
         pass
     return info
+
+
+def write_json(path, data):
+    """Writes `data` as indented JSON at `path`, creating its folder."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=1))
