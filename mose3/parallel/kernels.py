@@ -3,10 +3,13 @@
 Under bf16 autocast every linear layer casts its float32 weight to bf16 on every call; the parts that run under
 autocast keep their weights in bf16 instead. Each MLP's first product is followed by a separate GELU pass over its
 four times wider output; `LinearGELU` adds the bias and applies the exact (erf) GELU in the product's epilogue, on
-the float32 accumulator, so that output is written once (and rounded once instead of twice).
+the float32 accumulator, so that output is written once (and rounded once instead of twice). `compile_model` compiles
+the decoder loop and each head as one graph each, so the elementwise work between blocks fuses.
 """
 
 import torch
+import torch._dynamo
+import torch._inductor.config
 import triton
 import triton.language as tl
 from torch import nn
@@ -87,4 +90,23 @@ def use_fast_kernels(model):
                 module.weight.data = module.weight.data.to(torch.bfloat16)
                 if module.bias is not None:
                     module.bias.data = module.bias.data.to(torch.bfloat16)
+    return model
+
+
+def compile_model(model, mode="max-autotune-no-cudagraphs"):
+    """Compiles `model` with torch.compile where it pays: every block that runs on one frame at a time (the image
+    encoder's and the first decoder layer) on its own, and the decoder loop and each head as one graph each. The
+    steps that talk to other GPUs are custom operators (`mose3.parallel.frames`), so they do not break these
+    graphs, and graphs keep them in program order. Returns `model`; the first calls for each input shape compile
+    (minutes with max-autotune)."""
+    torch._dynamo.config.cache_size_limit = max(torch._dynamo.config.cache_size_limit, 64)
+    # Inductor may reorder a graph's nodes to lower its peak memory. Each GPU compiles its own graphs, which can
+    # differ (only the query frame's GPU marks the query frame), so the exchanges with the other GPUs could end up in
+    # different orders on different GPUs; in program order they always match.
+    torch._inductor.config.reorder_for_peak_memory = False
+    base = model.base
+    for block in list(getattr(base.encoder, "blocks", [])) + [base.decoder[0]]:
+        block.forward = torch.compile(block.forward, dynamic=False, mode=mode)
+    for name in ("_decode", "_geometry_heads", "_tracking_head", "_rigidity_head"):
+        setattr(model, name, torch.compile(getattr(model, name), dynamic=False, mode=mode))
     return model

@@ -73,20 +73,38 @@ class FrameSplit:
 
 
 # The split in use while the model runs (`frames_split_across_gpus`). The two steps that talk to the other GPUs read
-# it. Every GPU must issue them in the same order.
+# it: they are custom operators, which take tensors and numbers only. A compiled model keeps each call to them as one
+# node of its graph instead of breaking the graph there, so whole regions of the model (even the whole decoder)
+# compile as one. Every GPU must issue them in the same order; `compile_model` keeps compiled graphs in program order.
 _active_split = None
+
+
+@torch.library.custom_op("mose3::attention_over_all_gpus", mutates_args=())
+def _attention_operator(q: torch.Tensor, k: torch.Tensor, v: torch.Tensor) -> torch.Tensor:
+    return ring_attention(q, k, v, _active_split.group, _active_split.frame_counts).contiguous()
+
+
+@_attention_operator.register_fake
+def _(q, k, v):
+    return torch.empty_like(q, memory_format=torch.contiguous_format)
 
 
 def _attention_over_all_gpus(q, k, v, half_dtypes):
     """The attention of the model's layers that attend across frames, over the frames of every GPU. It runs in q's
     dtype, so `half_dtypes` (the model's choice of kernel for one GPU) does not apply."""
-    return ring_attention(q, k, v, _active_split.group, _active_split.frame_counts)
+    return _attention_operator(q, k, v)
 
 
-def _sum_over_all_gpus(sums):
+@torch.library.custom_op("mose3::sum_over_all_gpus", mutates_args=())
+def _sum_over_all_gpus(sums: torch.Tensor) -> torch.Tensor:
     total = sums.clone()
     dist.all_reduce(total, group=_active_split.group)
     return total
+
+
+@_sum_over_all_gpus.register_fake
+def _(sums):
+    return torch.empty_like(sums)
 
 
 @contextlib.contextmanager
@@ -95,8 +113,8 @@ def frames_split_across_gpus(model, split):
     layers that attend across frames (`MoSE3.cross_frame_attention_layers`) attend over the frames of every GPU, and
     the sums of its focal-length fit are added over the GPUs. Restores the model on exit.
 
-    `model` is the MoSE3 module itself, not a wrapper of it: the settings are instance attributes of the model and
-    of its attention layers. One split at a time."""
+    `model` is the MoSE3 module itself (`compile_model` compiles it in place), not a wrapper of it: the settings are
+    instance attributes of the model and of its attention layers. One split at a time."""
     global _active_split
     if min(split.frame_counts) < 1:
         raise ValueError(f"every GPU needs at least one frame, got {split.frame_counts}")

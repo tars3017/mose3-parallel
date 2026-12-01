@@ -9,9 +9,11 @@ A stream: a window of ``--window`` frames slides over the clip one frame at a ti
 query, and every window is recomputed exactly. Prints the frame rate and writes the last window's predictions:
 
     torchrun --standalone --nproc_per_node 2 inference_parallel.py --ckpt ckpt --video examples/spin.mp4 \\
-        --stream --window 32
+        --stream --window 32 --compile
 
-The SE(3) fit's pixel-distance weight (inference.py --se3_dist_weight) is not supported.
+``--compile`` compiles the model with torch.compile (max-autotune): the first windows then take minutes, so it pays
+off for streams rather than single clips. The SE(3) fit's pixel-distance weight (inference.py --se3_dist_weight) is
+not supported.
 """
 from __future__ import annotations
 
@@ -25,8 +27,10 @@ import torch.distributed as dist
 
 from inference import DEFAULTS, resolve_clip_config, save_clip_outputs
 from mose3.models.mose3 import MoSE3
-from mose3.parallel import SplitStream, init_distributed, use_fast_kernels
+from mose3.parallel import SplitStream, compile_model, init_distributed, use_fast_kernels
 from mose3.utils.video_io import load_image_dir_clip, load_video_clip
+
+UNTIMED_PUSHES = 2      # with --compile, the first new frames can still compile; the frame rate leaves them out
 
 
 def load_frames(cfg):
@@ -72,8 +76,9 @@ def run_stream(model, frames_u8, window, fit):
         stream.push(torch.from_numpy(frames_u8[index]))
         seconds.append(time.perf_counter() - start)
     if dist.get_rank() == 0 and seconds:
-        print(f"  stream: {len(seconds)} frames, window {window}: {1 / np.mean(seconds):.2f} frames/s "
-              f"(median {np.median(seconds):.3f} s per frame)")
+        steady = seconds[UNTIMED_PUSHES:] or seconds
+        print(f"  stream: {len(seconds)} frames, window {window}: {1 / np.mean(steady):.2f} frames/s "
+              f"(median {np.median(steady):.3f} s per frame)")
 
 
 def main():
@@ -98,6 +103,7 @@ def main():
                                                    f"(default {DEFAULTS['num_ref_pts']}).")
     p.add_argument("--stream", action="store_true", help="Slide a window over the clip, the newest frame as query.")
     p.add_argument("--window", type=int, default=32, help="Frames per window with --stream (default 32).")
+    p.add_argument("--compile", action="store_true", help="torch.compile the model (max-autotune; slow first runs).")
     args = p.parse_args()
 
     device = init_distributed()
@@ -112,6 +118,8 @@ def main():
     if rank == 0:
         print(f"[load] ckpt={args.ckpt} on {dist.get_world_size()} GPUs")
     model = use_fast_kernels(MoSE3.from_pretrained(args.ckpt, strict=True).to(device).eval())
+    if args.compile:
+        compile_model(model)
 
     fit = dict(num_reference_points=int(cfg["num_ref_pts"]), temperature=float(cfg["se3_temp"]))
     if args.stream:
