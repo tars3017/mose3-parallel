@@ -70,6 +70,14 @@ def load_frames(video, settings, num_frames, start_frame=0, frame_interval=0):
     return torch.from_numpy(np.ascontiguousarray(frames_u8)), [int(i) for i in indices]
 
 
+def stream_entry(config, clip):
+    """Returns the stream clip `clip` of a profile (load_config), or stops with a message if it has none."""
+    entry = next((e for e in config["stream"] if e["id"] == clip), None)
+    if entry is None:
+        raise SystemExit(f"no stream clip {clip} in profile {config['profile']}")
+    return entry
+
+
 def offline_frames(entry, settings):
     """Loads the frames of an offline clip and their indices in the video."""
     return load_frames(entry["video"], settings, entry["num_frames"], entry.get("start_frame", 0),
@@ -192,6 +200,32 @@ def timed_call(function):
     result = function()
     torch.cuda.synchronize()
     return result, time.perf_counter() - start
+
+
+def median_seconds(function, repeats):
+    """Calls `function` once untimed and then `repeats` times timed; returns the median seconds and the last result."""
+    function()
+    seconds = []
+    for _ in range(repeats):
+        result, elapsed = timed_call(function)
+        seconds.append(elapsed)
+    return float(np.median(seconds)), result
+
+
+def kernel_count(function):
+    """Counts the GPU activities (kernels, copies and fills) of one call of `function`, with the PyTorch profiler."""
+    with torch.profiler.profile(activities=[torch.profiler.ProfilerActivity.CUDA]) as profiler:
+        function()
+        torch.cuda.synchronize()
+    return sum(1 for event in profiler.events() if event.device_type == torch.autograd.DeviceType.CUDA)
+
+
+def rotation_degrees(qa, qb):
+    """Returns the angle between unit quaternions [..., 4] in degrees, as 4 asin(min(|q - q'|, |q + q'|) / 2) in
+    float64 (2 acos(|<q, q'>|) cannot resolve angles below a few hundredths of a degree in float32)."""
+    qa, qb = qa.double(), qb.double()
+    gap = torch.minimum((qa - qb).norm(dim=-1), (qa + qb).norm(dim=-1))
+    return torch.rad2deg(4 * torch.asin((gap / 2).clamp(max=1.0)))
 
 
 def _quat_to_rot(q):
