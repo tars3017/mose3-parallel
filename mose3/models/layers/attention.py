@@ -95,6 +95,10 @@ class AttentionRope(nn.Module):
 class FlashAttentionRope(AttentionRope):
     """Self-attention with 2D RoPE (Pi3 decoder and the per-task decoders)."""
 
+    # The attention itself. While the frames of a video are split across GPUs, mose3.parallel replaces it on the
+    # layers that attend across frames (MoSE3.cross_frame_attention_layers) to also attend over the other GPUs' frames.
+    attend = staticmethod(_sdpa)
+
     def forward(self, x: Tensor, attn_bias=None, xpos=None) -> Tensor:
         B, N, C = x.shape
         qkv = self.qkv(x).reshape(B, N, 3, self.num_heads, C // self.num_heads).transpose(1, 3)
@@ -105,7 +109,7 @@ class FlashAttentionRope(AttentionRope):
             q = self.rope(q, xpos)
             k = self.rope(k, xpos)
 
-        x = _sdpa(q, k, v, half_dtypes=(torch.bfloat16,))
+        x = self.attend(q, k, v, half_dtypes=(torch.bfloat16,))
         x = x.transpose(1, 2).reshape([B, N, C])
 
         x = self.proj(x)
@@ -123,6 +127,9 @@ class FlashAttentionRopeTracking(nn.Module):
     Built from the pi3 decoder attention it forks off: the fused QKV is duplicated into a trainable
     tracking-side Q/K/V and a frozen geometry-side K/V.
     """
+
+    # The attention itself; replaced as in FlashAttentionRope.
+    attend = staticmethod(_sdpa)
 
     def __init__(self, original_attn: AttentionRope):
         super().__init__()
@@ -176,7 +183,7 @@ class FlashAttentionRopeTracking(nn.Module):
 
         k = torch.cat([k_track, k_geom], dim=2)
         v = torch.cat([v_track, v_geom], dim=2)
-        out = _sdpa(q, k, v, half_dtypes=(torch.float16, torch.bfloat16))
+        out = self.attend(q, k, v, half_dtypes=(torch.float16, torch.bfloat16))
 
         out = out.transpose(1, 2).reshape(B, Nt, C)
         return self.proj(out)

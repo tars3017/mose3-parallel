@@ -9,11 +9,12 @@ def homogenize_points(
 
 
 def fit_focal_from_bearings(bearings, conf=None, conf_thresh=0.1,
-                            f_min=0.25, f_max=10.0, min_valid=256):
+                            f_min=0.25, f_max=10.0, min_valid=256, sum_over_frames=None):
     """Per-video focal lengths (fx, fy) [B, 2] in pixels, least-squares fit to a bearing field [B, N, H, W, 2].
 
     The principal point is the image centre. Fits are clamped to [f_min, f_max] half-diagonals; a failed
-    fit falls back to one half-diagonal. Inputs are detached.
+    fit falls back to one half-diagonal. Inputs are detached. When the frames of a video are split across GPUs,
+    sum_over_frames adds each video's sums [B, 5] over the frames of every GPU.
     """
     bearings = bearings.detach()
     if conf is not None:
@@ -37,6 +38,9 @@ def fit_focal_from_bearings(bearings, conf=None, conf_thresh=0.1,
                            (w * py * py).sum((1, 2, 3))], dim=-1)
     proj = torch.stack([(w * px * b[..., 0]).sum((1, 2, 3)),
                         (w * py * b[..., 1]).sum((1, 2, 3))], dim=-1)
+    if sum_over_frames is not None:
+        sums = sum_over_frames(torch.cat([n_valid[:, None], grid_sq, proj], dim=-1))
+        n_valid, grid_sq, proj = sums[:, 0], sums[:, 1:3], sums[:, 3:5]
 
     f_raw = grid_sq / proj
     ok = torch.isfinite(f_raw) & (f_raw > 0) & (n_valid[:, None] >= min_valid)

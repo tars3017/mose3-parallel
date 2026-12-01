@@ -17,6 +17,10 @@ class MoSE3(nn.Module, PyTorchModelHubMixin):
     Load with ``MoSE3.from_pretrained(folder_or_hub_repo_id)``.
     """
 
+    # Adds up the focal-length fit's sums over all frames of each video when the frames are split across GPUs
+    # (mose3.parallel sets it on the instance); None when this model holds every frame.
+    sum_over_frames = None
+
     def __init__(self, track_start_layer: int = 10, rigidity_emb_dim: int = 16):
         super().__init__()
         # geometry branch (frozen)
@@ -84,7 +88,11 @@ class MoSE3(nn.Module, PyTorchModelHubMixin):
         return base.decoder[0](tokens, xpos=self._positions(B_N, H, W, imgs.device))
 
     def forward_encoded(self, tokens, N, H, W, query_frame_idx=0):
-        """Runs everything after `encode` on its tokens (B*N, registers + patches, D); returns as `forward`."""
+        """Runs everything after `encode` on its tokens (B*N, registers + patches, D); returns as `forward`.
+
+        query_frame_idx: as in `forward`, or None when the query frame is not among these frames (the frames of a
+        video split across GPUs, see mose3.parallel).
+        """
         geom_feat, track_feat, pos, condition_idx = self._decode(tokens, N, H, W, query_frame_idx)
 
         camera_poses, point_map, conf, ray_xy = self._geometry_heads(geom_feat, pos, N, H, W)
@@ -100,8 +108,17 @@ class MoSE3(nn.Module, PyTorchModelHubMixin):
             "track_focal": track_focal,
             "camera_poses": camera_poses,
             "point_map": point_map,
-            "query_frame_idx": int(query_frame_idx),
+            "query_frame_idx": None if query_frame_idx is None else int(query_frame_idx),
         }
+
+    def cross_frame_attention_layers(self):
+        """The attention modules that attend across all frames of a video: the odd layers of pi3's decoder, the
+        tracking blocks beside them, and the odd layers of the tracking head. Every other attention module sees one
+        frame at a time."""
+        decoder = [block.attn for i, block in enumerate(self.base.decoder) if i % 2 == 1]
+        tracking = [block.attn for i, block in enumerate(self.tracking_blocks) if (self.track_start_layer + i) % 2 == 1]
+        head = [block.attn for i, block in enumerate(self.track_decoder.blocks) if i % 2 == 1]
+        return decoder + tracking + head
 
     def _positions(self, frames, H, W, device):
         """RoPE positions of each frame's tokens (frames, registers + patches, 2): registers sit at position 0,
@@ -119,7 +136,8 @@ class MoSE3(nn.Module, PyTorchModelHubMixin):
 
         # query-frame flag for the point-tracking head: 1 = query frame, 0 = any other frame
         condition_idx = torch.zeros(B * N, dtype=torch.long, device=feat_geom.device)
-        condition_idx[torch.arange(B, device=feat_geom.device) * N + query_idx] = 1
+        if query_idx is not None:
+            condition_idx[torch.arange(B, device=feat_geom.device) * N + query_idx] = 1
         pos = self._positions(B_N, H, W, feat_geom.device)
 
         # even layers attend within a frame (B*N, seq, D), odd layers across frames (B, N*seq, D); layer 0 ran in
@@ -192,7 +210,7 @@ class MoSE3(nn.Module, PyTorchModelHubMixin):
             # the head predicts ((u - cx) / half_diag, (v - cy) / half_diag, asinh(z))
             out = self.track_head(tokens, (H, W)).reshape(B, N, H, W, -1)
             pix_norm, z_raw = out.split([2, 1], dim=-1)
-            focal = fit_focal_from_bearings(ray_xy, conf)  # (fx, fy) in pixels
+            focal = fit_focal_from_bearings(ray_xy, conf, sum_over_frames=self.sum_over_frames)  # (fx, fy) in pixels
             half_diag = 0.5 * (H ** 2 + W ** 2) ** 0.5
             z = torch.sinh(z_raw.clamp(-7.0, 7.0))
             tracks_local = torch.cat(

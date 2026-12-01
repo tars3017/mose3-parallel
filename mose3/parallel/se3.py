@@ -1,9 +1,11 @@
-"""Per-pixel SE(3) of the query frame relative to every frame, computed as one attention.
+"""Per-pixel SE(3) of the query frame relative to every frame, divided among GPUs by pixels.
 
 As `mose3.utils.per_point_se3.fit_per_pixel_se3` (without its optional pixel-distance weight): every query pixel
 weights a shared pool of reference pixels by a softmax over the similarity of their rigidity embeddings, and fits
 the rigid motion that best maps the weighted reference points from the query frame to each other frame (Horn's
-method on the weighted cross-covariance).
+method on the weighted cross-covariance). The weights depend only on the query frame, so the pixels are divided
+among the GPUs: each GPU fits its share of the pixels against all frames, after the reference points' tracks of
+every frame are shared (a few megabytes).
 
 The fit is an attention: the moments Horn's method needs are softmax(query embeddings . reference embeddings /
 temperature) times a value table that holds each reference point's coordinates in the query frame, in every other
@@ -21,6 +23,8 @@ points. The results equal the original fit up to floating-point rounding and are
 """
 
 import torch
+import torch.distributed as dist
+import torch.nn.functional as F
 import triton
 import triton.language as tl
 
@@ -338,3 +342,57 @@ def horn_from_moments(moments, pool):
         moments, moments.stride(0), pool.source_shift, pool.target_shift, quat, trans, ok.view(torch.uint8), count,
         T - 1, pool.query_idx, EIG_MIN_GAP, EIG_JITTER, SWEEPS=JACOBI_SWEEPS, BLOCK=pairs_per_program)
     return quat, trans, ok
+
+
+def row_counts(height, split):
+    """Image rows of the query frame each GPU of `split` fits, in group-rank order, as evenly as possible."""
+    world_size = len(split.frame_counts)
+    return [height * (rank + 1) // world_size - height * rank // world_size for rank in range(world_size)]
+
+
+def pixel_rows(height, width, split):
+    """The query pixels this GPU fits: whole image rows (`row_counts`)."""
+    counts = row_counts(height, split)
+    first = sum(counts[:split.rank])
+    return slice(first * width, (first + counts[split.rank]) * width)
+
+
+def share_reference_tracks(tracks, split, num_reference_points=12000):
+    """Picks the reference pixels (as the original fit: the first `num_reference_points` of a random permutation with
+    seed 0) and gathers their tracks from the frames of every GPU of `split`.
+
+    Args:
+        tracks: [frames held by this GPU, H, W, 3] tracks of the query pixels.
+
+    Returns:
+        The reference pixels [references] and their tracks in every frame of the clip [frames, references, 3].
+    """
+    frames, H, W, _ = tracks.shape
+    P = H * W
+    generator = torch.Generator(device=tracks.device)
+    generator.manual_seed(0)
+    reference_index = torch.randperm(P, generator=generator, device=tracks.device)[:min(num_reference_points, P)]
+    own = tracks.reshape(frames, P, 3)[:, reference_index].contiguous()
+    gathered = [own.new_empty((count, *own.shape[1:])) for count in split.frame_counts]
+    dist.all_gather(gathered, own, group=split.group)
+    return reference_index, torch.cat(gathered)
+
+
+def fit_split_se3(reference_index, reference_tracks, query_embedding, query_idx, split, temperature=0.01):
+    """Fits per-pixel SE(3) on every GPU of `split` for its share of the query pixels (`pixel_rows`).
+
+    Args:
+        reference_index, reference_tracks: from `share_reference_tracks`.
+        query_embedding: [H, W, D] rigidity embeddings of the query frame, on every GPU.
+        query_idx: index of the query frame in the clip.
+
+    Returns:
+        The quaternions, translations and validity of this GPU's pixels for every frame (see `fit_pixel_rows`),
+        shaped [frames, rows of this GPU, W, ...].
+    """
+    H, W, _ = query_embedding.shape
+    embedding = F.normalize(query_embedding.reshape(H * W, -1).float(), dim=-1, eps=1e-6)
+    pool = ReferencePool(embedding, reference_index, reference_tracks, query_idx)
+    rows = row_counts(H, split)[split.rank]
+    quat, trans, ok = fit_pixel_rows(embedding, pool, pixel_rows(H, W, split), temperature)
+    return quat.view(-1, rows, W, 4), trans.view(-1, rows, W, 3), ok.view(-1, rows, W)
