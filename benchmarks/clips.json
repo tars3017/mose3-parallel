@@ -1,0 +1,79 @@
+{
+  "version": "v3",
+  "settings": {
+    "max_w": 518,
+    "max_h": 518,
+    "central_crop": false,
+    "num_ref_pts": 12000,
+    "se3_temp": 0.01,
+    "se3_sigma_px": 0.0,
+    "eval_stride": 8
+  },
+  "profiles": {
+    "quick": {
+      "warmup": 2,
+      "repeats": 3,
+      "offline": [
+        {"id": "spin", "video": "examples/spin.mp4", "num_frames": 16, "start_frame": 0, "frame_interval": 0, "query_idx": 0},
+        {"id": "butterfly", "video": "examples/butterfly.mp4", "num_frames": 16, "start_frame": 0, "frame_interval": 1, "query_idx": 0},
+        {"id": "folding_blanket", "video": "examples/folding_blanket.mp4", "num_frames": 16, "start_frame": 0, "frame_interval": 1, "query_idx": 0},
+        {"id": "droid_press_button", "video": "benchmarks/videos/droid_press_button.mp4", "num_frames": 16, "start_frame": 0, "frame_interval": 0, "query_idx": 0, "source": "DROID AUTOLab/success/2023-07-12/Wed_Jul_12_11:14:45_2023 (ext1)"},
+        {"id": "droid_into_container", "video": "benchmarks/videos/droid_into_container.mp4", "num_frames": 16, "start_frame": 0, "frame_interval": 0, "query_idx": 0, "source": "DROID CLVR/success/2023-05-16/Tue_May_16_13:53:34_2023 (ext1)"},
+        {"id": "droid_open_door", "video": "benchmarks/videos/droid_open_door.mp4", "num_frames": 16, "start_frame": 0, "frame_interval": 0, "query_idx": 0, "source": "DROID RAD/success/2023-09-09/Sat_Sep__9_06:47:11_2023 (ext1)"}
+      ],
+      "stream": [
+        {"id": "spin", "video": "examples/spin.mp4", "start_frame": 0, "window": 16, "steps": 8},
+        {"id": "droid_open_door", "video": "benchmarks/videos/droid_open_door.mp4", "start_frame": 0, "window": 16, "steps": 8, "source": "DROID RAD/success/2023-09-09/Sat_Sep__9_06:47:11_2023 (ext1)"}
+      ]
+    },
+    "full": {
+      "warmup": 3,
+      "repeats": 5,
+      "offline": [
+        {"id": "spin", "video": "examples/spin.mp4", "num_frames": 40, "start_frame": 0, "frame_interval": 0, "query_idx": 0},
+        {"id": "butterfly", "video": "examples/butterfly.mp4", "num_frames": 30, "start_frame": 0, "frame_interval": 1, "query_idx": 0},
+        {"id": "folding_blanket", "video": "examples/folding_blanket.mp4", "num_frames": 40, "start_frame": 0, "frame_interval": 1, "query_idx": 0},
+        {"id": "droid_press_button", "video": "benchmarks/videos/droid_press_button.mp4", "num_frames": 40, "start_frame": 0, "frame_interval": 0, "query_idx": 0, "source": "DROID AUTOLab/success/2023-07-12/Wed_Jul_12_11:14:45_2023 (ext1)"},
+        {"id": "droid_into_container", "video": "benchmarks/videos/droid_into_container.mp4", "num_frames": 40, "start_frame": 0, "frame_interval": 0, "query_idx": 0, "source": "DROID CLVR/success/2023-05-16/Tue_May_16_13:53:34_2023 (ext1)"},
+        {"id": "droid_open_door", "video": "benchmarks/videos/droid_open_door.mp4", "num_frames": 40, "start_frame": 0, "frame_interval": 0, "query_idx": 0, "source": "DROID RAD/success/2023-09-09/Sat_Sep__9_06:47:11_2023 (ext1)"}
+      ],
+      "stream": [
+        {"id": "spin", "video": "examples/spin.mp4", "start_frame": 0, "window": 32, "steps": 32},
+        {"id": "droid_open_door", "video": "benchmarks/videos/droid_open_door.mp4", "start_frame": 0, "window": 32, "steps": 32, "source": "DROID RAD/success/2023-09-09/Sat_Sep__9_06:47:11_2023 (ext1)"}
+      ]
+    },
+    "broad": {
+      "warmup": 1,
+      "repeats": 2,
+      "offline": [
+        {"id": "spin", "video": "examples/spin.mp4", "num_frames": 40, "start_frame": 0, "frame_interval": 0, "query_idx": 0},
+        {"id": "butterfly", "video": "examples/butterfly.mp4", "num_frames": 30, "start_frame": 0, "frame_interval": 1, "query_idx": 0},
+        {"id": "folding_blanket", "video": "examples/folding_blanket.mp4", "num_frames": 40, "start_frame": 0, "frame_interval": 1, "query_idx": 0},
+        {"id": "droid_press_button", "video": "benchmarks/videos/droid_press_button.mp4", "num_frames": 40, "start_frame": 0, "frame_interval": 0, "query_idx": 0, "source": "DROID AUTOLab/success/2023-07-12/Wed_Jul_12_11:14:45_2023 (ext1)"},
+        {"id": "droid_into_container", "video": "benchmarks/videos/droid_into_container.mp4", "num_frames": 40, "start_frame": 0, "frame_interval": 0, "query_idx": 0, "source": "DROID CLVR/success/2023-05-16/Tue_May_16_13:53:34_2023 (ext1)"},
+        {"id": "droid_open_door", "video": "benchmarks/videos/droid_open_door.mp4", "num_frames": 40, "start_frame": 0, "frame_interval": 0, "query_idx": 0, "source": "DROID RAD/success/2023-09-09/Sat_Sep__9_06:47:11_2023 (ext1)"},
+        {"id": "droid_autolab_2023-10-13", "video": "benchmarks/videos/droid_autolab_2023-10-13.mp4", "num_frames": 40, "start_frame": 0, "frame_interval": 0, "query_idx": 0, "source": "DROID AUTOLab/success/2023-10-13/Fri_Oct_13_21:04:40_2023 (ext1)", "task": "Move object to a new position and orientation (ex: grasping, relocating, flipping)"},
+        {"id": "droid_autolab_2023-11-22", "video": "benchmarks/videos/droid_autolab_2023-11-22.mp4", "num_frames": 40, "start_frame": 0, "frame_interval": 0, "query_idx": 0, "source": "DROID AUTOLab/success/2023-11-22/Wed_Nov_22_13:21:37_2023 (ext1)", "task": "Uncross the cable."},
+        {"id": "droid_clvr_2023-05-22", "video": "benchmarks/videos/droid_clvr_2023-05-22.mp4", "num_frames": 40, "start_frame": 0, "frame_interval": 0, "query_idx": 0, "source": "DROID CLVR/success/2023-05-22/Mon_May_22_11:37:54_2023 (ext1)", "task": "Move object into or out of container (ex: drawer, clothes hamper, plate, trashcan, washer)"},
+        {"id": "droid_guptalab_2023-06-18", "video": "benchmarks/videos/droid_guptalab_2023-06-18.mp4", "num_frames": 40, "start_frame": 0, "frame_interval": 0, "query_idx": 0, "source": "DROID GuptaLab/success/2023-06-18/Sun_Jun_18_17:00:43_2023 (ext1)", "task": "Open or close hinged object (ex: hinged door, microwave, oven, book, dryer, toilet, box)"},
+        {"id": "droid_iliad_2023-05-26", "video": "benchmarks/videos/droid_iliad_2023-05-26.mp4", "num_frames": 40, "start_frame": 0, "frame_interval": 0, "query_idx": 0, "source": "DROID ILIAD/success/2023-05-26/Fri_May_26_18:43:09_2023 (ext1)", "task": "Move object into or out of container (ex: drawer, clothes hamper, plate, trashcan, washer)"},
+        {"id": "droid_iliad_2023-07-19", "video": "benchmarks/videos/droid_iliad_2023-07-19.mp4", "num_frames": 40, "start_frame": 0, "frame_interval": 0, "query_idx": 0, "source": "DROID ILIAD/success/2023-07-19/Wed_Jul_19_11:56:36_2023 (ext1)", "task": "Do any two tasks consecutively.\n\nSuggested tasks:\n* Hang or unhang object (ex: towel on hook, clothes over chair)\n* Hang or unhang object (ex: towel on hook, clothes over chair)"},
+        {"id": "droid_iprl_2023-08-23", "video": "benchmarks/videos/droid_iprl_2023-08-23.mp4", "num_frames": 40, "start_frame": 0, "frame_interval": 0, "query_idx": 0, "source": "DROID IPRL/success/2023-08-23/Wed_Aug_23_11:52:19_2023 (ext1)", "task": "Move object to a new position and orientation (ex: grasping, relocating, flipping)"},
+        {"id": "droid_iprl_2023-10-24", "video": "benchmarks/videos/droid_iprl_2023-10-24.mp4", "num_frames": 40, "start_frame": 0, "frame_interval": 0, "query_idx": 0, "source": "DROID IPRL/success/2023-10-24/Tue_Oct_24_15:00:51_2023 (ext1)", "task": "Move object into or out of container (ex: drawer, clothes hamper, plate, trashcan, washer)"},
+        {"id": "droid_iris_2023-05-15", "video": "benchmarks/videos/droid_iris_2023-05-15.mp4", "num_frames": 40, "start_frame": 0, "frame_interval": 0, "query_idx": 0, "source": "DROID IRIS/success/2023-05-15/Mon_May_15_15:28:29_2023 (ext1)", "task": "Open or close hinged object (ex: hinged door, microwave, oven, book, dryer, toilet, box)"},
+        {"id": "droid_iris_2023-06-16", "video": "benchmarks/videos/droid_iris_2023-06-16.mp4", "num_frames": 40, "start_frame": 0, "frame_interval": 0, "query_idx": 0, "source": "DROID IRIS/success/2023-06-16/Fri_Jun_16_20:26:08_2023 (ext1)", "task": "Open or close curtain (ex: blanket on bed, shower curtain, shades)"},
+        {"id": "droid_pennpal_2023-10-06", "video": "benchmarks/videos/droid_pennpal_2023-10-06.mp4", "num_frames": 40, "start_frame": 0, "frame_interval": 0, "query_idx": 0, "source": "DROID PennPAL/success/2023-10-06/Fri_Oct__6_19:28:18_2023 (ext1)", "task": "Move lid on or off of container (ex: pot, cup, pill bottle)"},
+        {"id": "droid_rad_2023-11-18", "video": "benchmarks/videos/droid_rad_2023-11-18.mp4", "num_frames": 40, "start_frame": 0, "frame_interval": 0, "query_idx": 0, "source": "DROID RAD/success/2023-11-18/Sat_Nov_18_15:46:07_2023 (ext1)", "task": "Open or close slidable objects (ex: toaster, drawers, sliding doors, dressers)"},
+        {"id": "droid_rad_2023-12-17", "video": "benchmarks/videos/droid_rad_2023-12-17.mp4", "num_frames": 40, "start_frame": 0, "frame_interval": 0, "query_idx": 0, "source": "DROID RAD/success/2023-12-17/Sun_Dec_17_13:45:25_2023 (ext1)", "task": "Move object to a new position and orientation (ex: grasping, relocating, flipping)"},
+        {"id": "droid_rail_2023-07-18", "video": "benchmarks/videos/droid_rail_2023-07-18.mp4", "num_frames": 40, "start_frame": 0, "frame_interval": 0, "query_idx": 0, "source": "DROID RAIL/success/2023-07-18/Tue_Jul_18_16:20:51_2023 (ext1)", "task": "Fold, spread out, or clump object (ex: cloth, charging cord, clothes)"},
+        {"id": "droid_real_2023-06-06", "video": "benchmarks/videos/droid_real_2023-06-06.mp4", "num_frames": 40, "start_frame": 0, "frame_interval": 0, "query_idx": 0, "source": "DROID REAL/success/2023-06-06/Tue_Jun__6_17:18:32_2023 (ext1)", "task": "Use object to pick up something (ex: spoon + almonds, spatula + bread, fork + banana)"},
+        {"id": "droid_real_2023-07-13", "video": "benchmarks/videos/droid_real_2023-07-13.mp4", "num_frames": 40, "start_frame": 0, "frame_interval": 0, "query_idx": 0, "source": "DROID REAL/success/2023-07-13/Thu_Jul_13_13:13:50_2023 (ext1)", "task": "Use object to pick up something (ex: spoon + almonds, spatula + bread, fork + banana)"},
+        {"id": "droid_rpl_2023-12-03", "video": "benchmarks/videos/droid_rpl_2023-12-03.mp4", "num_frames": 40, "start_frame": 0, "frame_interval": 0, "query_idx": 0, "source": "DROID RPL/success/2023-12-03/Sun_Dec__3_14:12:22_2023 (ext1)", "task": "pnp-table-to-tray-allbars"},
+        {"id": "droid_tri_2023-11-02", "video": "benchmarks/videos/droid_tri_2023-11-02.mp4", "num_frames": 40, "start_frame": 0, "frame_interval": 0, "query_idx": 0, "source": "DROID TRI/success/2023-11-02/Thu_Nov__2_10:20:00_2023 (ext1)", "task": "Fold, spread out, or clump object (ex: cloth, charging cord, clothes)"},
+        {"id": "droid_tri_2024-01-03", "video": "benchmarks/videos/droid_tri_2024-01-03.mp4", "num_frames": 40, "start_frame": 0, "frame_interval": 0, "query_idx": 0, "source": "DROID TRI/success/2024-01-03/Wed_Jan__3_10:47:17_2024 (ext1)", "task": "Fold, spread out, or clump object (ex: cloth, charging cord, clothes)"},
+        {"id": "droid_weird_2024-01-08", "video": "benchmarks/videos/droid_weird_2024-01-08.mp4", "num_frames": 40, "start_frame": 0, "frame_interval": 0, "query_idx": 0, "source": "DROID WEIRD/success/2024-01-08/Mon_Jan__8_17:17:19_2024 (ext1)", "task": "Turn twistable object (ex: faucets, lamps, stove knobs)"}
+      ],
+      "stream": []
+    }
+  }
+}
