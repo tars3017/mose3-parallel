@@ -54,6 +54,11 @@ def load_config(profile):
             **config["profiles"][profile]}
 
 
+def load_settings():
+    """Returns the settings of clips.json, which every profile shares."""
+    return json.loads(CONFIG_PATH.read_text())["settings"]
+
+
 def load_frames(video, settings, num_frames, start_frame=0, frame_interval=0):
     """Loads frames of a video as uint8 [T, H, W, 3] on the CPU, sized by the suite's settings.
 
@@ -76,6 +81,12 @@ def stream_entry(config, clip):
     if entry is None:
         raise SystemExit(f"no stream clip {clip} in profile {config['profile']}")
     return entry
+
+
+def tokens_per_frame(model, H, W):
+    """Returns the tokens of one H x W frame in MoSE3's decoder: its image patches and pi3's register tokens."""
+    base = model.base
+    return (H // base.patch_size) * (W // base.patch_size) + base.patch_start_idx
 
 
 def offline_frames(entry, settings):
@@ -210,6 +221,16 @@ def median_seconds(function, repeats):
         result, elapsed = timed_call(function)
         seconds.append(elapsed)
     return float(np.median(seconds)), result
+
+
+def slowest_seconds(function):
+    """Returns the seconds one call of `function` takes on the slowest GPU of the process group, all GPUs starting
+    together (every GPU calls it)."""
+    torch.cuda.synchronize()
+    dist.barrier()
+    seconds = torch.tensor([timed_call(function)[1]], device="cuda")
+    dist.all_reduce(seconds, op=dist.ReduceOp.MAX)
+    return seconds.item()
 
 
 def kernel_count(function):
