@@ -96,10 +96,10 @@ compiles, so they are timed with `--warmup 3`.
 | the fit as an attention is faster than the released fit, runs far fewer kernels and is at least as close to a float64 fit | `python benchmarks/fit.py --ckpt ckpt` | `results/fit/result.json` | `fit.tex` |
 | each step of the fit as an attention adds speed: one matrix product for the moments, Horn solved in registers, softmax and moments in one kernel | `python benchmarks/fit_steps.py --ckpt ckpt` | `results/fit_steps/result.json` | `fit_steps.tex` |
 | the fit's speedup across reference counts (up to every pixel) and image resolutions | `python benchmarks/fit_scaling.py --ckpt ckpt` | `results/fit_scaling/result.json` | `fit_scaling` |
-| dividing the fit by pixels scales with the GPU count, dividing it by frames does not | `python benchmarks/partition.py --ckpt ckpt --moments-tile tuned` | `results/partition/result.json` | `partition` |
+| dividing the fit by pixels keeps scaling with the GPU count, dividing it by frames falls behind (2.7 times slower at 16 partitions) | `python benchmarks/partition.py --ckpt ckpt --moments-tile tuned` | `results/partition/result.json` | `partition` |
 | what dividing the fit by image rows instead of by the transformer's frames gains on a whole clip, with the same outputs | `torchrun --standalone --nproc_per_node 2 benchmarks/repartition.py --ckpt ckpt --windows 16 --offline --compile-mode default --moments-tile tuned` (and `--nproc_per_node` 1, 4, 8) | `results/repartition/result-2gpus-offline.json` | text |
 | ours is faster than the released code on other GPU models too, on one 64-frame clip | `python benchmarks/length.py --ckpt ckpt --method released --video examples/spin.mp4 --lengths 64 --repeats 3`, then ours under torchrun (below) | `results/length/<method>-<GPUs>gpu-64.json` | text |
-| the ring hides the exchange between GPUs from F / (B s) frames per GPU (F, B measured), and is faster than all-gather everywhere; Ulysses is within about 1.5 % of it on two GPUs, and faster below 8 frames per GPU on four (13 % at 2) | `torchrun --standalone --nproc_per_node 2 benchmarks/exchange.py --ckpt ckpt` | `results/exchange/result.json` | `exchange`, `schemes.tex` |
+| the ring hides the exchange between GPUs from F / (B s) frames per GPU (F, B measured), and is faster than all-gather everywhere; Ulysses is never more than 1.4 % faster than it, except at 2 frames per GPU on four GPUs (13 %) | `torchrun --standalone --nproc_per_node 2 benchmarks/exchange.py --ckpt ckpt` | `results/exchange/result.json` | `exchange`, `schemes.tex` |
 | the same runtime splits pi3 and VGGT-1B across two GPUs, as close to one GPU as one GPU on reordered frames | `torchrun --standalone --nproc_per_node 2 benchmarks/other_models.py --ckpt ckpt --model pi3` (and `--model vggt`) | `results/other_models/<model>-g2.json` | `other_models.tex` |
 | the network's attention and matrix products already run near the GPU's dense bf16 peak, eager and compiled (pass `--peak-tflops` on a GPU other than the L40) | `python benchmarks/throughput.py --ckpt ckpt` | `results/throughput/result.json` | text |
 | an exact bound on the attention scores could skip only a small share of the attention tiles | `python benchmarks/skippable.py --ckpt ckpt` | `results/skippable/result.json` | text |
@@ -233,7 +233,7 @@ Measured on NVIDIA L40 GPUs (two in one machine for the multi-GPU runs); other G
 | offline rot err p99, worst clip (°) | 4.44 | 3.98 | 3.98 | 4.57 | 4.30 |
 
 On the broad profile's 26 clips, ours on two GPUs is 4.76 times faster than the released code (geometric mean of the
-per-clip speedups, range 4.45-5.20; 159.9 s against 33.7 s in all).
+per-clip speedups, range 4.45-5.19; 159.9 s against 33.7 s in all).
 
 The stream on two GPUs is 1.59, 1.77, 1.93 and 2.05 times as fast as on one at windows of 8, 16, 32 and 64 frames,
 and on four GPUs 3.58 and 3.88 times at 32 and 64.

@@ -37,7 +37,7 @@ visualization tools are theirs. This repository adds:
 | stream, 32-frame window (frames/s, geometric mean) | 0.20 | 0.56 | 1.13 |
 
 On 26 clips from 13 DROID labs and MoSE3's examples, two GPUs are 4.76 times faster than `inference.py` (geometric
-mean, range 4.45-5.20). Source: `benchmarks/run.py` on the `full` and `broad` profiles (`results/run/`);
+mean, range 4.45-5.19). Source: `benchmarks/run.py` on the `full` and `broad` profiles (`results/run/`);
 `benchmarks/README.md` gives the command of this and every other number. Times leave out compiling: `--compile`
 spends several minutes on the first calls of every new input shape, so it pays off for streams and for many clips of
 one size.

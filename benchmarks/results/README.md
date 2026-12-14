@@ -6,8 +6,9 @@ wrote them, and the charts and tables `figures.py` drew from them. To redraw the
     python benchmarks/figures.py --results benchmarks/results --out <folder>
 
 `code-manifest.txt` lists the SHA-256 of every file of the code that ran. This repository holds the same files,
-apart from the two READMEs, `benchmarks/figures.py` (chart layout) and `benchmarks/compare.py` (its output folder now
-names the profile, as `compare/full/` and `compare/broad/` here).
+apart from the two READMEs, `benchmarks/figures.py` (chart layout), `benchmarks/compare.py` (its output folder now
+names the profile, as `compare/full/` and `compare/broad/` here), and the files changed since: `methods.py`, `common.py`,
+`length.py` and `partition.py` gained options whose defaults run as before, and `repartition.py` is new.
 
 NVIDIA L40 GPUs (300 W cap): two behind one PCIe switch for the two-GPU runs, four behind one PCIe switch for the
 files named `*-4gpus` or `*-g4`. Times leave out compiling.
