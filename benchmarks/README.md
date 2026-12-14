@@ -96,7 +96,7 @@ compiles, so they are timed with `--warmup 3`.
 | the fit as an attention is faster than the released fit, runs far fewer kernels and is at least as close to a float64 fit | `python benchmarks/fit.py --ckpt ckpt` | `results/fit/result.json` | `fit.tex` |
 | each step of the fit as an attention adds speed: one matrix product for the moments, Horn solved in registers, softmax and moments in one kernel | `python benchmarks/fit_steps.py --ckpt ckpt` | `results/fit_steps/result.json` | `fit_steps.tex` |
 | the fit's speedup across reference counts (up to every pixel) and image resolutions | `python benchmarks/fit_scaling.py --ckpt ckpt` | `results/fit_scaling/result.json` | `fit_scaling` |
-| dividing the fit by pixels scales with the GPU count, dividing it by frames does not | `python benchmarks/partition.py --ckpt ckpt` | `results/partition/result.json` | `partition` |
+| dividing the fit by pixels scales with the GPU count, dividing it by frames does not | `python benchmarks/partition.py --ckpt ckpt --moments-tile tuned` | `results/partition/result.json` | `partition` |
 | the ring hides the exchange between GPUs from F / (B s) frames per GPU (F, B measured), and is faster than all-gather everywhere; Ulysses is within about 1.5 % of it on two GPUs, and faster below 8 frames per GPU on four (13 % at 2) | `torchrun --standalone --nproc_per_node 2 benchmarks/exchange.py --ckpt ckpt` | `results/exchange/result.json` | `exchange`, `schemes.tex` |
 | the same runtime splits pi3 and VGGT-1B across two GPUs, as close to one GPU as one GPU on reordered frames | `torchrun --standalone --nproc_per_node 2 benchmarks/other_models.py --ckpt ckpt --model pi3` (and `--model vggt`) | `results/other_models/<model>-g2.json` | `other_models.tex` |
 | the network's attention and matrix products already run near the GPU's dense bf16 peak, eager and compiled (pass `--peak-tflops` on a GPU other than the L40) | `python benchmarks/throughput.py --ckpt ckpt` | `results/throughput/result.json` | text |
@@ -144,7 +144,7 @@ python benchmarks/breakdown.py --ckpt ckpt
 python benchmarks/fit.py --ckpt ckpt
 python benchmarks/fit_steps.py --ckpt ckpt
 python benchmarks/fit_scaling.py --ckpt ckpt
-python benchmarks/partition.py --ckpt ckpt
+python benchmarks/partition.py --ckpt ckpt --moments-tile tuned
 ```
 
 The exchange between the GPUs, and the other models split by the same runtime (VGGT installed as in Setup):

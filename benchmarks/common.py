@@ -24,9 +24,10 @@ import numpy as np
 import torch
 import torch.distributed as dist
 import torch.nn.functional as F
+import triton
 
 from mose3.models.mose3 import MoSE3
-from mose3.parallel import init_distributed
+from mose3.parallel import init_distributed, se3
 from mose3.parallel.se3 import ReferencePool, fit_pixel_rows
 from mose3.utils.video_io import load_video_clip
 
@@ -167,6 +168,40 @@ def attention_fit(tracks, rigidity_emb, query_idx, num_reference_points, tempera
                          query_idx)
     quat, trans, ok = fit_pixel_rows(embedding, pool, slice(0, P), temperature)
     return {"quat": quat.view(T, H, W, 4), "trans": trans.view(T, H, W, 3), "ok": ok.view(T, H, W)}
+
+
+# How the SE(3) fit's moments kernel (mose3.parallel.se3) divides a table's columns: "release" keeps the release's
+# blocks of 128 columns; "tuned" picks the block (16 to 128 columns) and the warps by timing for each number of pixels
+# and columns, so that a narrow table (a GPU that fits against a few frames) does not compute mostly padding.
+MOMENTS_TILES = ("release", "tuned")
+TUNED_MOMENTS = triton.autotune(
+    configs=[triton.Config({"BLOCK_M": block_m}, num_warps=warps, num_stages=2)
+             for block_m in (16, 32, 64, 128) for warps in (4, 8)],
+    key=["P", "M"])(se3._moments_kernel)
+RELEASE_WEIGHTED_MOMENTS = se3.weighted_moments
+
+
+def tuned_weighted_moments(query, reference, table, scale):
+    """Returns what `weighted_moments` (mose3.parallel.se3) returns, its moments computed by TUNED_MOMENTS."""
+    P, D = query.shape
+    K, M = table.shape
+    row_max = torch.empty(P, device=query.device, dtype=torch.float32)
+    se3._row_max_kernel[(triton.cdiv(P, 64),)](query, reference, row_max, P, K, scale, D=D, BLOCK_P=64, BLOCK_K=64,
+                                               num_warps=4)
+    out = torch.empty(P, M, device=query.device, dtype=torch.float32)
+
+    def grid(meta):
+        return triton.cdiv(P, 128), triton.cdiv(M, meta["BLOCK_M"])
+
+    TUNED_MOMENTS[grid](query, reference, table, out, row_max, P, K, M, scale, D=D, BLOCK_P=128, BLOCK_K=32,
+                        GROUP=se3.REFERENCE_GROUP)
+    return out
+
+
+def use_moments_tile(tile):
+    """Makes every SE(3) fit of mose3.parallel.se3 compute its moments with the column blocks of `tile`, one of
+    MOMENTS_TILES."""
+    se3.weighted_moments = RELEASE_WEIGHTED_MOMENTS if tile == "release" else tuned_weighted_moments
 
 
 def grid(H, W, stride):
