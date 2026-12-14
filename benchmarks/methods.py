@@ -30,6 +30,9 @@ from mose3.utils.per_point_se3 import fit_per_pixel_se3
 COMPILED_SHAPES = 64
 # Every compiled method uses the same mode, so that a comparison between them is not a comparison of compile modes.
 COMPILE_MODE = "max-autotune-no-cudagraphs"
+# Modes `ours` can be built with: COMPILE_MODE for every result of the suite; inductor's default compiles in minutes
+# instead of tens of minutes (for a short run on other GPUs); none leaves the model uncompiled.
+COMPILE_MODES = (COMPILE_MODE, "default", "none")
 
 
 class OneGPUMethod:
@@ -112,13 +115,14 @@ class Ours:
 
     multi_gpu = True
 
-    def __init__(self, ckpt, settings):
+    def __init__(self, ckpt, settings, compile_mode=COMPILE_MODE):
         if not dist.is_initialized():
             raise SystemExit("ours runs under torchrun, also on one GPU: torchrun --standalone --nproc_per_node 1 ...")
         if settings["se3_sigma_px"]:
             raise ValueError("the attention fit has no pixel-distance weight: se3_sigma_px must be 0")
-        model = common.load_model(ckpt, torch.device("cuda", torch.cuda.current_device()))
-        compile_model(use_fast_kernels(model), mode=COMPILE_MODE)
+        model = use_fast_kernels(common.load_model(ckpt, torch.device("cuda", torch.cuda.current_device())))
+        if compile_mode != "none":
+            compile_model(model, mode=compile_mode)
         self.engine = SplitStream(model, host_outputs=True, num_reference_points=settings["num_ref_pts"],
                                   temperature=settings["se3_temp"])
 
@@ -135,9 +139,10 @@ class Ours:
 METHODS = {"released": Released, "compiled": Compiled, "compiled_fit": CompiledFit, "ours": Ours}
 
 
-def make_method(name, ckpt, settings):
-    """Builds method `name`, checking that it can run on the GPUs it was launched with."""
+def make_method(name, ckpt, settings, **options):
+    """Builds method `name` (with `options` for its class, such as `compile_mode` for ours), checking that it can run
+    on the GPUs it was launched with."""
     method_class = METHODS[name]
     if common.world_size() > 1 and not method_class.multi_gpu:
         raise SystemExit(f"{name} runs on one GPU: launch it without torchrun, or with --nproc_per_node 1")
-    return method_class(ckpt, settings)
+    return method_class(ckpt, settings, **options)
