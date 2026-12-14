@@ -2,6 +2,7 @@
  "profile": "full",
  "window": 32,
  "references": 12000,
+ "moments_tile": "tuned",
  "clips": {
   "spin": {
    "frames": 32,
@@ -12,33 +13,53 @@
    "by_gpus": [
     {
      "gpus": 1,
-     "pixel_partition_s": 0.07037637475878,
-     "frame_partition_s": 0.0701495110988617,
-     "frames_per_gpu": 31
+     "pixel_partition_s": 0.07169836107641459,
+     "frame_partition_s": 0.07158876582980156,
+     "frames_per_gpu": 31,
+     "same_outputs_as_release_tile": {
+      "pixel": true,
+      "frame": true
+     }
     },
     {
      "gpus": 2,
-     "pixel_partition_s": 0.03708170633763075,
-     "frame_partition_s": 0.047932558692991734,
-     "frames_per_gpu": 16
+     "pixel_partition_s": 0.03486632741987705,
+     "frame_partition_s": 0.04627236910164356,
+     "frames_per_gpu": 16,
+     "same_outputs_as_release_tile": {
+      "pixel": true,
+      "frame": true
+     }
     },
     {
      "gpus": 4,
-     "pixel_partition_s": 0.018559684045612812,
-     "frame_partition_s": 0.02540130913257599,
-     "frames_per_gpu": 8
+     "pixel_partition_s": 0.01860974822193384,
+     "frame_partition_s": 0.02608026284724474,
+     "frames_per_gpu": 8,
+     "same_outputs_as_release_tile": {
+      "pixel": true,
+      "frame": true
+     }
     },
     {
      "gpus": 8,
-     "pixel_partition_s": 0.00907769612967968,
-     "frame_partition_s": 0.024058272130787373,
-     "frames_per_gpu": 4
+     "pixel_partition_s": 0.009883642196655273,
+     "frame_partition_s": 0.015949622727930546,
+     "frames_per_gpu": 4,
+     "same_outputs_as_release_tile": {
+      "pixel": true,
+      "frame": true
+     }
     },
     {
      "gpus": 16,
-     "pixel_partition_s": 0.004607894457876682,
-     "frame_partition_s": 0.023362201638519764,
-     "frames_per_gpu": 2
+     "pixel_partition_s": 0.004656936042010784,
+     "frame_partition_s": 0.01251542754471302,
+     "frames_per_gpu": 2,
+     "same_outputs_as_release_tile": {
+      "pixel": true,
+      "frame": true
+     }
     }
    ]
   },
@@ -51,33 +72,53 @@
    "by_gpus": [
     {
      "gpus": 1,
-     "pixel_partition_s": 0.062231773510575294,
-     "frame_partition_s": 0.06326815392822027,
-     "frames_per_gpu": 31
+     "pixel_partition_s": 0.06724482774734497,
+     "frame_partition_s": 0.0667599169537425,
+     "frames_per_gpu": 31,
+     "same_outputs_as_release_tile": {
+      "pixel": true,
+      "frame": true
+     }
     },
     {
      "gpus": 2,
-     "pixel_partition_s": 0.032128917053341866,
-     "frame_partition_s": 0.04192805290222168,
-     "frames_per_gpu": 16
+     "pixel_partition_s": 0.034021398052573204,
+     "frame_partition_s": 0.04184459708631039,
+     "frames_per_gpu": 16,
+     "same_outputs_as_release_tile": {
+      "pixel": true,
+      "frame": true
+     }
     },
     {
      "gpus": 4,
-     "pixel_partition_s": 0.01602110732346773,
-     "frame_partition_s": 0.022658457048237324,
-     "frames_per_gpu": 8
+     "pixel_partition_s": 0.01648835651576519,
+     "frame_partition_s": 0.022968638688325882,
+     "frames_per_gpu": 8,
+     "same_outputs_as_release_tile": {
+      "pixel": true,
+      "frame": true
+     }
     },
     {
      "gpus": 8,
-     "pixel_partition_s": 0.008911820128560066,
-     "frame_partition_s": 0.02112316805869341,
-     "frames_per_gpu": 4
+     "pixel_partition_s": 0.008935700170695782,
+     "frame_partition_s": 0.014825241640210152,
+     "frames_per_gpu": 4,
+     "same_outputs_as_release_tile": {
+      "pixel": true,
+      "frame": true
+     }
     },
     {
      "gpus": 16,
-     "pixel_partition_s": 0.0044809672981500626,
-     "frame_partition_s": 0.020821492187678814,
-     "frames_per_gpu": 2
+     "pixel_partition_s": 0.004522556439042091,
+     "frame_partition_s": 0.011162185110151768,
+     "frames_per_gpu": 2,
+     "same_outputs_as_release_tile": {
+      "pixel": true,
+      "frame": true
+     }
     }
    ]
   }

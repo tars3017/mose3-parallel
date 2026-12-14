@@ -12,6 +12,10 @@ names the profile, as `compare/full/` and `compare/broad/` here).
 NVIDIA L40 GPUs (300 W cap): two behind one PCIe switch for the two-GPU runs, four behind one PCIe switch for the
 files named `*-4gpus` or `*-g4`. Times leave out compiling.
 
+`partition/` and `figures/partition.pdf` were measured again with this repository's code, as `python
+benchmarks/partition.py --ckpt ckpt --moments-tile tuned`: both partitions' fits with the moments kernel's column blocks
+tuned for their tables, every fit checked identical to the release's blocks.
+
 | folder | written by | contents |
 |---|---|---|
 | `run/full/`, `run/broad/` | `run.py` | every method on the full profile; the released code and ours on two GPUs on the broad profile |
