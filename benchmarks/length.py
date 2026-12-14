@@ -24,7 +24,7 @@ import torch
 import torch.distributed as dist
 
 import common
-from methods import METHODS, make_method
+from methods import COMPILE_MODE, COMPILE_MODES, METHODS, make_method
 
 
 def measure(method, frames, warmup, repeats):
@@ -54,17 +54,20 @@ def main():
     parser.add_argument("--start-frame", type=int, default=0, help="first frame of every clip in the video")
     parser.add_argument("--warmup", type=int, default=1, help="untimed calls per length (compiled methods need 3)")
     parser.add_argument("--repeats", type=int, default=2, help="timed calls per length")
+    parser.add_argument("--compile-mode", default=COMPILE_MODE, choices=COMPILE_MODES,
+                        help="how ours is compiled (the default for every result of the suite); others ignore it")
     parser.add_argument("--out", type=Path, default=Path("results/length"), help="output folder")
     args = parser.parse_args()
     report = common.join_process_group()
     gpus = common.world_size()
     settings = common.load_settings()
-    method = make_method(args.method, args.ckpt, settings)
+    options = {"compile_mode": args.compile_mode} if args.method == "ours" else {}
+    method = make_method(args.method, args.ckpt, settings, **options)
     complete = True
     for length in args.lengths:
         frames, _ = common.load_frames(args.video, settings, length, args.start_frame, frame_interval=1)
         record = {"method": args.method, "gpus": gpus, "video": args.video, "start_frame": args.start_frame,
-                  "frames": length, "size": list(frames.shape[1:3]), "warmup": args.warmup}
+                  "frames": length, "size": list(frames.shape[1:3]), "warmup": args.warmup, **options}
         if frames.shape[0] < length:
             record["skipped"] = f"the video has only {frames.shape[0]} frames from frame {args.start_frame}"
         else:
