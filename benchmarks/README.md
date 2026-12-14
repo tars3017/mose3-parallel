@@ -97,6 +97,7 @@ compiles, so they are timed with `--warmup 3`.
 | each step of the fit as an attention adds speed: one matrix product for the moments, Horn solved in registers, softmax and moments in one kernel | `python benchmarks/fit_steps.py --ckpt ckpt` | `results/fit_steps/result.json` | `fit_steps.tex` |
 | the fit's speedup across reference counts (up to every pixel) and image resolutions | `python benchmarks/fit_scaling.py --ckpt ckpt` | `results/fit_scaling/result.json` | `fit_scaling` |
 | dividing the fit by pixels scales with the GPU count, dividing it by frames does not | `python benchmarks/partition.py --ckpt ckpt --moments-tile tuned` | `results/partition/result.json` | `partition` |
+| what dividing the fit by image rows instead of by the transformer's frames gains on a whole clip, with the same outputs | `torchrun --standalone --nproc_per_node 2 benchmarks/repartition.py --ckpt ckpt --windows 16 --offline --compile-mode default --moments-tile tuned` (and `--nproc_per_node` 1, 4, 8) | `results/repartition/result-2gpus-offline.json` | text |
 | the ring hides the exchange between GPUs from F / (B s) frames per GPU (F, B measured), and is faster than all-gather everywhere; Ulysses is within about 1.5 % of it on two GPUs, and faster below 8 frames per GPU on four (13 % at 2) | `torchrun --standalone --nproc_per_node 2 benchmarks/exchange.py --ckpt ckpt` | `results/exchange/result.json` | `exchange`, `schemes.tex` |
 | the same runtime splits pi3 and VGGT-1B across two GPUs, as close to one GPU as one GPU on reordered frames | `torchrun --standalone --nproc_per_node 2 benchmarks/other_models.py --ckpt ckpt --model pi3` (and `--model vggt`) | `results/other_models/<model>-g2.json` | `other_models.tex` |
 | the network's attention and matrix products already run near the GPU's dense bf16 peak, eager and compiled (pass `--peak-tflops` on a GPU other than the L40) | `python benchmarks/throughput.py --ckpt ckpt` | `results/throughput/result.json` | text |
@@ -178,6 +179,21 @@ the exchange:
 torchrun --standalone --nproc_per_node 4 benchmarks/parity.py --ckpt ckpt
 torchrun --standalone --nproc_per_node 4 benchmarks/scaling.py --ckpt ckpt --window 32
 torchrun --standalone --nproc_per_node 4 benchmarks/exchange.py --ckpt ckpt
+```
+
+The fit divided by image rows or by frames, on one 16-frame clip offline, on one GPU and more (repeat the second
+command with `--nproc_per_node` 4 and 8; on one GPU the two partitions are the same computation). Both partitions run
+the fit's moments kernel with column blocks tuned for each table's size (`--moments-tile tuned`), so that the frame
+partition's narrow tables are not computed mostly as padding. `--compile-mode default` compiles `ours` with
+inductor's default mode, in minutes instead of the tens of minutes of max-autotune, so the same commands are quick on
+other GPUs too; each result records its modes, and only results of the same modes are compared:
+
+```bash
+nvidia-smi topo -m
+torchrun --standalone --nproc_per_node 1 \
+    benchmarks/repartition.py --ckpt ckpt --windows 16 --offline --compile-mode default --moments-tile tuned
+torchrun --standalone --nproc_per_node 2 \
+    benchmarks/repartition.py --ckpt ckpt --windows 16 --offline --compile-mode default --moments-tile tuned
 ```
 
 Offline time against the clip length, the released code and ours on two GPUs, one length per process (repeat for
